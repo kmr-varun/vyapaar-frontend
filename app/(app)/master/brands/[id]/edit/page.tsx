@@ -16,6 +16,7 @@ export default function EditBrandPage() {
   const { id } = useParams<{ id: string }>()
   const [form, setForm] = useState({
     name: '',
+    logoUrl: '',
     distributorName: '',
     contactPerson: '',
     contactMobile: '',
@@ -26,6 +27,7 @@ export default function EditBrandPage() {
     internalRemarks: '',
     active: true,
   })
+  const [meta, setMeta] = useState({ createdBy: '', createdAt: '' })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -34,6 +36,7 @@ export default function EditBrandPage() {
     getBrand(id).then(b => {
       setForm({
         name: b.name,
+        logoUrl: b.logoUrl ?? '',
         distributorName: b.distributorName ?? '',
         contactPerson: b.contactPerson ?? '',
         contactMobile: b.contactMobile ?? '',
@@ -44,6 +47,7 @@ export default function EditBrandPage() {
         internalRemarks: b.internalRemarks ?? '',
         active: b.active,
       })
+      setMeta({ createdBy: b.createdBy ?? '—', createdAt: b.createdAt })
       setLoading(false)
     }).catch(() => { setError('Brand not found.'); setLoading(false) })
   }, [id])
@@ -65,6 +69,7 @@ export default function EditBrandPage() {
     try {
       await updateBrand(id, {
         name: form.name.trim(),
+        logoUrl: form.logoUrl.trim() || undefined,
         distributorName: form.distributorName.trim(),
         contactPerson: form.contactPerson.trim(),
         contactMobile: form.contactMobile.trim(),
@@ -101,6 +106,12 @@ export default function EditBrandPage() {
         <div className="md:col-span-2 space-y-1.5">
           <Label htmlFor="name">Brand name <span className="text-destructive">*</span></Label>
           <Input id="name" value={form.name} onChange={set('name')} disabled={saving} />
+        </div>
+
+        <div className="md:col-span-2 space-y-1.5">
+          <Label htmlFor="logoUrl">Brand logo URL</Label>
+          <Input id="logoUrl" type="url" placeholder="https://…/logo.png" value={form.logoUrl} onChange={set('logoUrl')} disabled={saving} />
+          <p className="text-xs text-muted-foreground">Paste a direct image URL (PNG, JPG, SVG)</p>
         </div>
 
         <div className="space-y-1.5">
@@ -151,6 +162,15 @@ export default function EditBrandPage() {
             disabled={saving}
           />
           <Label htmlFor="active" className="cursor-pointer">Active</Label>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-muted-foreground text-xs">Created by</Label>
+          <Input value={meta.createdBy} readOnly className="bg-muted/40 text-muted-foreground cursor-default" />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-muted-foreground text-xs">Created at</Label>
+          <Input value={meta.createdAt ? new Date(meta.createdAt).toLocaleString('en-IN') : '—'} readOnly className="bg-muted/40 text-muted-foreground cursor-default" />
         </div>
 
         {error && <p className="md:col-span-2 text-sm text-destructive">{error}</p>}

@@ -27,10 +27,10 @@ export type CreateBrandData = {
   onboardingDate?: string
 }
 
-export async function createBrand(data: CreateBrandData): Promise<Brand> {
+export async function createBrand(data: CreateBrandData, createdBy?: string): Promise<Brand> {
   await delay(400)
   const slug = data.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-  const brand: Brand = { id: generateId(), slug, active: true, createdAt: nowISO(), ...data }
+  const brand: Brand = { id: generateId(), slug, active: true, createdAt: nowISO(), createdBy, ...data }
   mockBrands.push(brand)
   return brand
 }

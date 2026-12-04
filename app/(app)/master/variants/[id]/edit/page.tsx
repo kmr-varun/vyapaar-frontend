@@ -47,6 +47,7 @@ export default function EditVariantPage() {
     skuCode: '',
     skuName: '',
     description: '',
+    imageUrl: '',
     active: true,
     unitsPerCarton: '',
   })
@@ -67,6 +68,7 @@ export default function EditVariantPage() {
         skuCode: v.skuCode,
         skuName: v.skuName ?? '',
         description: v.description ?? '',
+        imageUrl: v.imageUrl ?? '',
         active: v.active,
         unitsPerCarton: String(v.unitsPerCarton),
       })
@@ -96,6 +98,7 @@ export default function EditVariantPage() {
         packagingType: form.packagingType || undefined,
         skuName: form.skuName || undefined,
         description: form.description.trim() || undefined,
+        imageUrl: form.imageUrl.trim() || undefined,
         mrp,
         skuCode: form.skuCode.trim(),
         unitsPerCarton: upc,
@@ -210,13 +213,19 @@ export default function EditVariantPage() {
         </div>
 
         <div className="md:col-span-2 space-y-1.5">
-          <Label>SKU Name</Label>
-          <Input value={form.skuName} onChange={e => setForm(f => ({ ...f, skuName: e.target.value }))} disabled={saving} placeholder="Auto-generated display name" />
+          <Label>SKU Name <span className="text-xs text-muted-foreground font-normal">(display name)</span></Label>
+          <Input value={form.skuName} onChange={e => setForm(f => ({ ...f, skuName: e.target.value }))} disabled={saving} placeholder="e.g. Brand - Product - Flavour - Size" />
         </div>
 
         <div className="md:col-span-2 space-y-1.5">
           <Label>Description</Label>
           <Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} disabled={saving} />
+        </div>
+
+        <div className="md:col-span-2 space-y-1.5">
+          <Label>SKU Image URL</Label>
+          <Input type="url" placeholder="https://…/image.jpg" value={form.imageUrl} onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))} disabled={saving} />
+          <p className="text-xs text-muted-foreground">Optional — paste a direct image URL</p>
         </div>
 
         <div className="md:col-span-2 flex items-center gap-3">

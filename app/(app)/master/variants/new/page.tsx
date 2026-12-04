@@ -57,6 +57,7 @@ export default function NewVariantPage() {
     skuCode: '',
     skuName: '',
     description: '',
+    imageUrl: '',
     active: true,
     unitsPerCarton: '',
   })
@@ -115,6 +116,7 @@ export default function NewVariantPage() {
         packagingType: form.packagingType || undefined,
         skuName: form.skuName || undefined,
         description: form.description.trim() || undefined,
+        imageUrl: form.imageUrl.trim() || undefined,
         mrp,
         skuCode: form.skuCode.trim() || fallbackSku,
         unitsPerCarton: upc,
@@ -259,12 +261,10 @@ export default function NewVariantPage() {
           </p>
         </div>
 
-        {form.skuName && (
-          <div className="md:col-span-2 space-y-1.5">
-            <Label>SKU Name <span className="text-xs text-muted-foreground font-normal">(auto-generated)</span></Label>
-            <Input value={form.skuName} readOnly className="bg-muted/40 text-muted-foreground cursor-default" />
-          </div>
-        )}
+        <div className="md:col-span-2 space-y-1.5">
+          <Label>SKU Name <span className="text-xs text-muted-foreground font-normal">(auto-generated)</span></Label>
+          <Input value={form.skuName} readOnly className="bg-muted/40 text-muted-foreground cursor-default" placeholder="Select product + flavour + size to auto-generate" />
+        </div>
 
         <div className="md:col-span-2 space-y-1.5">
           <Label>Description</Label>
@@ -275,6 +275,12 @@ export default function NewVariantPage() {
             rows={2}
             disabled={saving}
           />
+        </div>
+
+        <div className="md:col-span-2 space-y-1.5">
+          <Label>SKU Image URL</Label>
+          <Input type="url" placeholder="https://…/image.jpg" value={form.imageUrl} onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))} disabled={saving} />
+          <p className="text-xs text-muted-foreground">Optional — paste a direct image URL</p>
         </div>
 
         <div className="md:col-span-2 flex items-center gap-3">

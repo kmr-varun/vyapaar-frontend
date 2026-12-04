@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createBrand } from '@/lib/services/brands'
+import { useAuth } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,8 +13,10 @@ import { ChevronRight } from 'lucide-react'
 
 export default function NewBrandPage() {
   const router = useRouter()
+  const { user } = useAuth()
   const [form, setForm] = useState({
     name: '',
+    logoUrl: '',
     distributorName: '',
     contactPerson: '',
     contactMobile: '',
@@ -43,6 +46,7 @@ export default function NewBrandPage() {
     try {
       await createBrand({
         name: form.name.trim(),
+        logoUrl: form.logoUrl.trim() || undefined,
         distributorName: form.distributorName.trim(),
         contactPerson: form.contactPerson.trim(),
         contactMobile: form.contactMobile.trim(),
@@ -51,7 +55,7 @@ export default function NewBrandPage() {
         onboardingDate: form.onboardingDate,
         description: form.description.trim() || undefined,
         internalRemarks: form.internalRemarks.trim() || undefined,
-      })
+      }, user?.id)
       router.push('/master/brands')
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to create brand.')
@@ -76,6 +80,12 @@ export default function NewBrandPage() {
         <div className="md:col-span-2 space-y-1.5">
           <Label htmlFor="name">Brand name <span className="text-destructive">*</span></Label>
           <Input id="name" placeholder="e.g. Optimum Nutrition" value={form.name} onChange={set('name')} disabled={saving} autoFocus />
+        </div>
+
+        <div className="md:col-span-2 space-y-1.5">
+          <Label htmlFor="logoUrl">Brand logo URL</Label>
+          <Input id="logoUrl" type="url" placeholder="https://…/logo.png" value={form.logoUrl} onChange={set('logoUrl')} disabled={saving} />
+          <p className="text-xs text-muted-foreground">Paste a direct image URL (PNG, JPG, SVG)</p>
         </div>
 
         <div className="space-y-1.5">

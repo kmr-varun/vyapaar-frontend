@@ -35,6 +35,7 @@ export interface Brand {
   slug: string
   active: boolean
   createdAt: string
+  createdBy?: string
   // Extended fields
   distributorName?: string
   contactPerson?: string

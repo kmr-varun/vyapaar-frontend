@@ -46,11 +46,11 @@ export const mockFlavours: Flavour[] = [
 
 // ==================== BRANDS ====================
 export const mockBrands: Brand[] = [
-  { id: 'br1', name: 'Optimum Nutrition', slug: 'optimum-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'Nutritech Distributors', contactPerson: 'Kapil Narayan', contactMobile: '9900112233', contactEmail: 'kapil@nutritech.in', website: 'https://www.optimumnutrition.com', onboardingDate: '2026-11-02' },
-  { id: 'br2', name: 'MuscleBlaze', slug: 'muscleblaze', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'HealthSupply Co.', contactPerson: 'Sunita Rao', contactMobile: '9900112244', onboardingDate: '2026-11-02' },
-  { id: 'br3', name: 'GNC', slug: 'gnc', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'FitnessPro Wholesale', contactPerson: 'Rajan Iyer', contactMobile: '9900112255', onboardingDate: '2026-11-02' },
-  { id: 'br4', name: 'Avatar Nutrition', slug: 'avatar-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'Nutritech Distributors', contactPerson: 'Kapil Narayan', contactMobile: '9900112233', onboardingDate: '2026-11-02' },
-  { id: 'br5', name: 'MyProtein', slug: 'myprotein', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'HealthSupply Co.', contactPerson: 'Sunita Rao', contactMobile: '9900112244', onboardingDate: '2026-11-02' },
+  { id: 'br1', name: 'Optimum Nutrition', slug: 'optimum-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'Nutritech Distributors', contactPerson: 'Kapil Narayan', contactMobile: '9900112233', contactEmail: 'kapil@nutritech.in', website: 'https://www.optimumnutrition.com', onboardingDate: '2026-11-02' },
+  { id: 'br2', name: 'MuscleBlaze', slug: 'muscleblaze', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'HealthSupply Co.', contactPerson: 'Sunita Rao', contactMobile: '9900112244', onboardingDate: '2026-11-02' },
+  { id: 'br3', name: 'GNC', slug: 'gnc', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'FitnessPro Wholesale', contactPerson: 'Rajan Iyer', contactMobile: '9900112255', onboardingDate: '2026-11-02' },
+  { id: 'br4', name: 'Avatar Nutrition', slug: 'avatar-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'Nutritech Distributors', contactPerson: 'Kapil Narayan', contactMobile: '9900112233', onboardingDate: '2026-11-02' },
+  { id: 'br5', name: 'MyProtein', slug: 'myprotein', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'HealthSupply Co.', contactPerson: 'Sunita Rao', contactMobile: '9900112244', onboardingDate: '2026-11-02' },
 ]
 
 // ==================== PRODUCTS ====================
