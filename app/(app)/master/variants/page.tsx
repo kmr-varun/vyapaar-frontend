@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
 import { getProducts } from '@/lib/services/products'
-import { getVariants, updateVariant } from '@/lib/services/variants'
+import { getVariants, updateVariant, deleteVariant } from '@/lib/services/variants'
 import type { Brand, Product, Variant } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,9 +13,15 @@ import { Switch } from '@/components/ui/switch'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search, Pencil, Trash2 } from 'lucide-react'
+import { format } from 'date-fns'
 
 const inrFmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+
+function fmtDate(iso?: string) {
+  if (!iso) return '—'
+  try { return format(new Date(iso), 'dd MMM yyyy') } catch { return iso }
+}
 
 export default function VariantsPage() {
   const [brands, setBrands] = useState<Brand[]>([])
@@ -100,23 +106,25 @@ export default function VariantsPage() {
           ) : error ? (
             <div className="flex items-center justify-center h-32 text-destructive text-sm">{error}</div>
           ) : (
-            <table className="w-full text-sm min-w-[600px]">
+            <table className="w-full text-sm min-w-[900px]">
               <thead className="bg-muted/40">
                 <tr>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">SKU Code</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Product</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Product / Brand</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Flavour</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Size</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Pack Size</th>
                   <th className="text-right px-4 py-3 font-medium text-muted-foreground">MRP</th>
-                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">Carton Qty</th>
+                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">Carton Size</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated On</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
                   <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
+                  <th className="px-4 py-3 w-16 font-medium text-muted-foreground">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="text-center text-muted-foreground px-4 py-12">
+                    <td colSpan={10} className="text-center text-muted-foreground px-4 py-12">
                       {search || productFilter !== 'all' ? 'No variants match your filters.' : 'No variants yet.'}
                     </td>
                   </tr>
@@ -135,6 +143,7 @@ export default function VariantsPage() {
                       <td className="px-4 py-3">{v.packSize} {v.packUnit}</td>
                       <td className="px-4 py-3 text-right">{inrFmt.format(v.mrp)}</td>
                       <td className="px-4 py-3 text-right">{v.unitsPerCarton}</td>
+                      <td className="px-4 py-3 text-muted-foreground text-xs">{fmtDate(v.updatedAt)}</td>
                       <td className="px-4 py-3">
                         <Badge variant={v.active ? 'default' : 'secondary'} className="text-xs">
                           {v.active ? 'Active' : 'Inactive'}
@@ -142,6 +151,24 @@ export default function VariantsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <Switch checked={v.active} onCheckedChange={async () => { await updateVariant(v.id, { active: !v.active }); await load() }} />
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1">
+                          <Link href={`/master/variants/${v.id}/edit`}>
+                            <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                          </Link>
+                          <button
+                            className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                            onClick={async () => {
+                              if (!confirm(`Delete SKU "${v.skuCode}"? This cannot be undone.`)) return
+                              try { await deleteVariant(v.id); await load() } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Failed to delete.') }
+                            }}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   )
@@ -151,7 +178,6 @@ export default function VariantsPage() {
           )}
         </div>
       </div>
-
     </div>
   )
 }

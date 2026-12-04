@@ -12,7 +12,7 @@ import {
   ClipboardList, Users, Settings, Bell, LogOut,
   ChevronDown, ChevronRight, Package2, Map,
   PackageCheck, Boxes, ArrowLeftRight, ClipboardCheck,
-  BookOpen, Shield, X, Link2, Inbox,
+  BookOpen, Shield, X, Link2, Inbox, Tag,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import type { UserRole } from '@/lib/types'
@@ -100,6 +100,7 @@ const navItems: NavItem[] = [
       { label: 'Brands', href: '/master/brands', icon: Package2 },
       { label: 'Products', href: '/master/products', icon: Package },
       { label: 'Variants / SKUs', href: '/master/variants', icon: Boxes },
+      { label: 'Categories', href: '/master/categories', icon: Tag },
       { label: 'Vendors', href: '/master/vendors', icon: Truck },
       { label: 'Clients', href: '/master/clients', icon: Users },
     ],

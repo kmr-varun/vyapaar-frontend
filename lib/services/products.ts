@@ -1,5 +1,5 @@
-import { mockProducts } from '../mock-data'
-import type { Product, ProductCategory } from '../types'
+import { mockProducts, mockVariants } from '../mock-data'
+import type { Product } from '../types'
 import { delay, generateId, nowISO } from './_mock'
 
 export async function getProducts(brandId?: string, includeInactive = false): Promise<Product[]> {
@@ -20,7 +20,7 @@ export async function getProduct(id: string): Promise<Product> {
 export async function createProduct(data: {
   brandId: string
   name: string
-  category: ProductCategory
+  category: string
   description?: string
   hsnCode: string
   gstRate: number
@@ -39,4 +39,14 @@ export async function updateProduct(id: string, data: Partial<Omit<Product, 'id'
   if (idx === -1) throw new Error('Product not found.')
   mockProducts[idx] = { ...mockProducts[idx], ...data }
   return mockProducts[idx]
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  await delay(300)
+  const idx = mockProducts.findIndex(p => p.id === id)
+  if (idx === -1) throw new Error('Product not found.')
+  const product = mockProducts[idx]
+  const inUse = mockVariants.some(v => v.productId === id)
+  if (inUse) throw new Error(`Cannot delete "${product.name}" — it has SKUs linked. Deactivate it instead.`)
+  mockProducts.splice(idx, 1)
 }

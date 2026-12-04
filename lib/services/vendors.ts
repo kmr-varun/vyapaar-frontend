@@ -1,4 +1,4 @@
-import { mockVendors, mockVendorPriceRules } from '../mock-data'
+import { mockVendors, mockVendorPriceRules, mockPurchases } from '../mock-data'
 import type { Vendor, VendorPriceRule } from '../types'
 import { delay, generateId, nowISO } from './_mock'
 
@@ -47,4 +47,21 @@ export async function updateVendorPriceRule(id: string, data: Partial<VendorPric
   if (idx === -1) throw new Error('Price rule not found.')
   mockVendorPriceRules[idx] = { ...mockVendorPriceRules[idx], ...data }
   return mockVendorPriceRules[idx]
+}
+
+export async function deleteVendorPriceRule(id: string): Promise<void> {
+  await delay(300)
+  const idx = mockVendorPriceRules.findIndex(r => r.id === id)
+  if (idx === -1) throw new Error('Price rule not found.')
+  mockVendorPriceRules.splice(idx, 1)
+}
+
+export async function deleteVendor(id: string): Promise<void> {
+  await delay(300)
+  const idx = mockVendors.findIndex(v => v.id === id)
+  if (idx === -1) throw new Error('Vendor not found.')
+  const vendor = mockVendors[idx]
+  const inUse = mockPurchases.some(p => p.vendorId === id)
+  if (inUse) throw new Error(`Cannot delete "${vendor.name}" — it has purchase orders. Deactivate it instead.`)
+  mockVendors.splice(idx, 1)
 }

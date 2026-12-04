@@ -1,4 +1,4 @@
-import { mockClients } from '../mock-data'
+import { mockClients, mockOrders } from '../mock-data'
 import type { Client } from '../types'
 import { delay, generateId, nowISO } from './_mock'
 
@@ -34,4 +34,14 @@ export async function updateClient(id: string, data: Partial<Omit<Client, 'id' |
   if (idx === -1) throw new Error('Client not found.')
   mockClients[idx] = { ...mockClients[idx], ...data }
   return mockClients[idx]
+}
+
+export async function deleteClient(id: string): Promise<void> {
+  await delay(300)
+  const idx = mockClients.findIndex(c => c.id === id)
+  if (idx === -1) throw new Error('Client not found.')
+  const client = mockClients[idx]
+  const hasOrders = mockOrders.some(o => o.clientId === id)
+  if (hasOrders) throw new Error(`Cannot delete "${client.businessName}" — it has orders. Deactivate it instead.`)
+  mockClients.splice(idx, 1)
 }

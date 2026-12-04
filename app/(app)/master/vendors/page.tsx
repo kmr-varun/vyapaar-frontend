@@ -2,13 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { getVendors, getVendorPriceRules } from '@/lib/services/vendors'
+import { getVendors, getVendorPriceRules, updateVendor, deleteVendor, deleteVendorPriceRule } from '@/lib/services/vendors'
 import { getVariants } from '@/lib/services/variants'
 import type { Vendor, VendorPriceRule, Variant } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Plus, Search } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
+import { Plus, Search, Pencil, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 
 const inrFmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 })
@@ -85,13 +86,15 @@ export default function VendorsPage() {
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Mobile</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Terms</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
+                  <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
+                  <th className="px-4 py-3 w-24 font-medium text-muted-foreground"></th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map(v => (
                   <tr
                     key={v.id}
-                    onClick={() => setSelectedVendor(v)}
+                    onClick={() => setSelectedVendor(sv => sv?.id === v.id ? null : v)}
                     className={`border-t border-border hover:bg-muted/50 cursor-pointer ${selectedVendor?.id === v.id ? 'bg-primary/5' : ''}`}
                   >
                     <td className="px-4 py-3 font-medium">{v.name}</td>
@@ -100,6 +103,27 @@ export default function VendorsPage() {
                     <td className="px-4 py-3 text-muted-foreground">{v.paymentTerms}</td>
                     <td className="px-4 py-3">
                       <Badge variant={v.active ? 'default' : 'secondary'} className="text-xs">{v.active ? 'Active' : 'Inactive'}</Badge>
+                    </td>
+                    <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                      <Switch checked={v.active} onCheckedChange={async () => { await updateVendor(v.id, { active: !v.active }); await load() }} />
+                    </td>
+                    <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                      <div className="flex items-center gap-1">
+                        <Link href={`/master/vendors/${v.id}/edit`}>
+                          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        </Link>
+                        <button
+                          className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                          onClick={async () => {
+                            if (!confirm(`Delete vendor "${v.name}"? This cannot be undone.`)) return
+                            try { await deleteVendor(v.id); if (selectedVendor?.id === v.id) setSelectedVendor(null); await load() } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Failed to delete.') }
+                          }}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -114,9 +138,17 @@ export default function VendorsPage() {
               <div className="rounded-lg border border-border p-4 space-y-1 text-sm">
                 <div className="flex items-center justify-between mb-2">
                   <p className="font-semibold text-base">{selectedVendor.name}</p>
-                  <Badge variant={selectedVendor.active ? 'default' : 'secondary'}>{selectedVendor.active ? 'Active' : 'Inactive'}</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={selectedVendor.active ? 'default' : 'secondary'}>{selectedVendor.active ? 'Active' : 'Inactive'}</Badge>
+                    <Link href={`/master/vendors/${selectedVendor.id}/edit`}>
+                      <button className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    </Link>
+                  </div>
                 </div>
                 <p className="text-muted-foreground">Contact: {selectedVendor.contactName} · {selectedVendor.mobile}</p>
+                {selectedVendor.email && <p className="text-muted-foreground">Email: {selectedVendor.email}</p>}
                 {selectedVendor.gstin && <p className="text-muted-foreground">GSTIN: {selectedVendor.gstin}</p>}
                 <p className="text-muted-foreground">Terms: {selectedVendor.paymentTerms}</p>
                 {selectedVendor.address && <p className="text-muted-foreground">{selectedVendor.address}</p>}
@@ -138,13 +170,14 @@ export default function VendorsPage() {
                 ) : rules.length === 0 ? (
                   <div className="flex items-center justify-center h-16 text-muted-foreground text-sm">No price rules. Add one above.</div>
                 ) : (
-                  <table className="w-full text-sm min-w-[600px]">
+                  <table className="w-full text-sm min-w-[500px]">
                     <thead className="bg-muted/40">
                       <tr>
                         <th className="text-left px-4 py-3 font-medium text-muted-foreground">SKU</th>
                         <th className="text-right px-4 py-3 font-medium text-muted-foreground">Price/Pack</th>
                         <th className="text-left px-4 py-3 font-medium text-muted-foreground">Valid</th>
                         <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
+                        <th className="px-4 py-3 w-16 font-medium text-muted-foreground"></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -156,6 +189,17 @@ export default function VendorsPage() {
                             <td className="px-4 py-3 text-right">{inrFmt.format(r.pricePerPack)}</td>
                             <td className="px-4 py-3 text-xs text-muted-foreground">{fmtDate(r.validFrom)} – {fmtDate(r.validTo)}</td>
                             <td className="px-4 py-3"><Badge variant={r.active ? 'default' : 'secondary'} className="text-xs">{r.active ? 'Active' : 'Inactive'}</Badge></td>
+                            <td className="px-4 py-3">
+                              <button
+                                className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                                onClick={async () => {
+                                  if (!confirm('Delete this price rule?')) return
+                                  try { await deleteVendorPriceRule(r.id); await loadRules() } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Failed.') }
+                                }}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
                           </tr>
                         )
                       })}

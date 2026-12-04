@@ -2,13 +2,13 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { getClients, updateClient } from '@/lib/services/clients'
+import { getClients, updateClient, deleteClient } from '@/lib/services/clients'
 import type { Client } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
-import { Plus, Search, Share2 } from 'lucide-react'
+import { Plus, Search, Share2, Pencil, Trash2 } from 'lucide-react'
 
 const inrFmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
@@ -81,12 +81,13 @@ export default function ClientsPage() {
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
                   <th className="px-4 py-3 font-medium text-muted-foreground">Catalog</th>
                   <th className="px-4 py-3 w-16 font-medium text-muted-foreground">Active</th>
+                  <th className="px-4 py-3 w-24 font-medium text-muted-foreground"></th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center text-muted-foreground px-4 py-12">
+                    <td colSpan={10} className="text-center text-muted-foreground px-4 py-12">
                       {search ? 'No clients match your search.' : 'No clients yet. Add one to get started.'}
                     </td>
                   </tr>
@@ -128,6 +129,24 @@ export default function ClientsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <Switch checked={c.active} onCheckedChange={async () => { await updateClient(c.id, { active: !c.active }); await load() }} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <Link href={`/master/clients/${c.id}/edit`}>
+                          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        </Link>
+                        <button
+                          className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                          onClick={async () => {
+                            if (!confirm(`Delete client "${c.businessName}"? This cannot be undone.`)) return
+                            try { await deleteClient(c.id); await load() } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Failed to delete.') }
+                          }}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
-import { getProducts, updateProduct } from '@/lib/services/products'
-import type { Brand, Product, ProductCategory } from '@/lib/types'
+import { getProducts, updateProduct, deleteProduct } from '@/lib/services/products'
+import type { Brand, Product } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -12,30 +12,25 @@ import { Switch } from '@/components/ui/switch'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search, Pencil, Trash2 } from 'lucide-react'
 
-const CATEGORIES: { value: ProductCategory; label: string }[] = [
-  { value: 'whey', label: 'Whey Protein' },
-  { value: 'isolate', label: 'Isolate' },
-  { value: 'gainer', label: 'Mass Gainer' },
-  { value: 'pre-workout', label: 'Pre-Workout' },
-  { value: 'creatine', label: 'Creatine' },
-  { value: 'amino', label: 'Amino Acids' },
-  { value: 'vitamins', label: 'Vitamins & Health' },
-  { value: 'fat-burner', label: 'Fat Burner' },
-  { value: 'other', label: 'Other' },
-]
-
-const CATEGORY_COLORS: Record<ProductCategory, string> = {
+const CATEGORY_COLORS: Record<string, string> = {
+  'Whey Protein': 'bg-blue-500/10 text-blue-400',
   whey: 'bg-blue-500/10 text-blue-400',
+  'Isolate': 'bg-purple-500/10 text-purple-400',
   isolate: 'bg-purple-500/10 text-purple-400',
+  'Mass Gainer': 'bg-orange-500/10 text-orange-400',
   gainer: 'bg-orange-500/10 text-orange-400',
+  'Pre-Workout': 'bg-red-500/10 text-red-400',
   'pre-workout': 'bg-red-500/10 text-red-400',
+  'Creatine': 'bg-cyan-500/10 text-cyan-400',
   creatine: 'bg-cyan-500/10 text-cyan-400',
+  'Amino Acids': 'bg-green-500/10 text-green-400',
   amino: 'bg-green-500/10 text-green-400',
+  'Vitamins & Health': 'bg-yellow-500/10 text-yellow-400',
   vitamins: 'bg-yellow-500/10 text-yellow-400',
+  'Fat Burner': 'bg-pink-500/10 text-pink-400',
   'fat-burner': 'bg-pink-500/10 text-pink-400',
-  other: 'bg-muted text-muted-foreground',
 }
 
 export default function ProductsPage() {
@@ -67,7 +62,6 @@ export default function ProductsPage() {
   })
 
   const brandMap = Object.fromEntries(brands.map(b => [b.id, b.name]))
-  const catMap = Object.fromEntries(CATEGORIES.map(c => [c.value, c.label]))
 
   return (
     <div className="p-6 space-y-6">
@@ -118,12 +112,13 @@ export default function ProductsPage() {
                   <th className="text-right px-4 py-3 font-medium text-muted-foreground">GST %</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
                   <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
+                  <th className="px-4 py-3 w-24 font-medium text-muted-foreground"></th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center text-muted-foreground px-4 py-12">
+                    <td colSpan={8} className="text-center text-muted-foreground px-4 py-12">
                       {search || brandFilter !== 'all' ? 'No products match your filters.' : 'No products yet.'}
                     </td>
                   </tr>
@@ -132,8 +127,8 @@ export default function ProductsPage() {
                     <td className="px-4 py-3 font-medium">{product.name}</td>
                     <td className="px-4 py-3 text-muted-foreground">{brandMap[product.brandId] ?? '—'}</td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${CATEGORY_COLORS[product.category]}`}>
-                        {catMap[product.category] ?? product.category}
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${CATEGORY_COLORS[product.category] ?? 'bg-muted text-muted-foreground'}`}>
+                        {product.category}
                       </span>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs">{product.hsnCode}</td>
@@ -151,6 +146,24 @@ export default function ProductsPage() {
                           await load()
                         }}
                       />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <Link href={`/master/products/${product.id}/edit`}>
+                          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        </Link>
+                        <button
+                          className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                          onClick={async () => {
+                            if (!confirm(`Delete product "${product.name}"? This cannot be undone.`)) return
+                            try { await deleteProduct(product.id); await load() } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Failed to delete.') }
+                          }}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

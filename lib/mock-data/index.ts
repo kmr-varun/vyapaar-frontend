@@ -5,7 +5,7 @@ import type {
   Order, Estimate, EstimateLine, Payment, CreditApproval,
   PickList, CartonOpenRequest, RemainingDeclaration, Package, Delivery,
   WhatsAppMessage, Notification, AuditLog, AppSettings, StockLedger,
-  CatalogLink, Enquiry,
+  CatalogLink, Enquiry, Category, Flavour,
 } from '../types'
 
 // ==================== USERS ====================
@@ -19,13 +19,38 @@ export const mockUsers: User[] = [
   { id: 'u7', userCode: 'FLMGR02', name: 'Anil Gupta', mobile: '9876543216', role: 'floor-manager', unitId: 'unit2', floorIds: ['fl3'], status: 'active', mustChangePassword: false, createdAt: '2026-11-03T09:00:00Z', createdBy: 'u1' },
 ]
 
+// ==================== CATEGORIES ====================
+export const mockCategories: Category[] = [
+  { id: 'cat1', name: 'Whey Protein', code: 'CAT-001', description: 'Whey protein concentrates', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'cat2', name: 'Isolate', code: 'CAT-002', description: 'Whey protein isolates', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'cat3', name: 'Mass Gainer', code: 'CAT-003', description: 'High-calorie gainers', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'cat4', name: 'Pre-Workout', code: 'CAT-004', description: 'Pre-workout supplements', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'cat5', name: 'Creatine', code: 'CAT-005', description: 'Creatine supplements', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'cat6', name: 'Amino Acids', code: 'CAT-006', description: 'Amino acid supplements', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'cat7', name: 'Vitamins & Health', code: 'CAT-007', description: 'Vitamins and health supplements', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'cat8', name: 'Fat Burner', code: 'CAT-008', description: 'Fat burning supplements', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'cat9', name: 'Other', code: 'CAT-009', description: 'Miscellaneous supplements', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+]
+
+// ==================== FLAVOURS ====================
+export const mockFlavours: Flavour[] = [
+  { id: 'fl_1', name: 'Double Rich Chocolate', code: 'FLA-001', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'fl_2', name: 'Vanilla Ice Cream', code: 'FLA-002', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'fl_3', name: 'Cookies & Cream', code: 'FLA-003', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'fl_4', name: 'Chocolate Bliss', code: 'FLA-004', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'fl_5', name: 'Rich Chocolate', code: 'FLA-005', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'fl_6', name: 'Strawberry', code: 'FLA-006', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'fl_7', name: 'Chocolate', code: 'FLA-007', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'fl_8', name: 'Unflavoured', code: 'FLA-008', status: 'active', createdAt: '2026-11-02T09:00:00Z' },
+]
+
 // ==================== BRANDS ====================
 export const mockBrands: Brand[] = [
-  { id: 'br1', name: 'Optimum Nutrition', slug: 'optimum-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'br2', name: 'MuscleBlaze', slug: 'muscleblaze', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'br3', name: 'GNC', slug: 'gnc', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'br4', name: 'Avatar Nutrition', slug: 'avatar-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'br5', name: 'MyProtein', slug: 'myprotein', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'br1', name: 'Optimum Nutrition', slug: 'optimum-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'Nutritech Distributors', contactPerson: 'Kapil Narayan', contactMobile: '9900112233', contactEmail: 'kapil@nutritech.in', website: 'https://www.optimumnutrition.com', onboardingDate: '2026-11-02' },
+  { id: 'br2', name: 'MuscleBlaze', slug: 'muscleblaze', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'HealthSupply Co.', contactPerson: 'Sunita Rao', contactMobile: '9900112244', onboardingDate: '2026-11-02' },
+  { id: 'br3', name: 'GNC', slug: 'gnc', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'FitnessPro Wholesale', contactPerson: 'Rajan Iyer', contactMobile: '9900112255', onboardingDate: '2026-11-02' },
+  { id: 'br4', name: 'Avatar Nutrition', slug: 'avatar-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'Nutritech Distributors', contactPerson: 'Kapil Narayan', contactMobile: '9900112233', onboardingDate: '2026-11-02' },
+  { id: 'br5', name: 'MyProtein', slug: 'myprotein', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', distributorName: 'HealthSupply Co.', contactPerson: 'Sunita Rao', contactMobile: '9900112244', onboardingDate: '2026-11-02' },
 ]
 
 // ==================== PRODUCTS ====================
@@ -40,16 +65,16 @@ export const mockProducts: Product[] = [
 
 // ==================== VARIANTS ====================
 export const mockVariants: Variant[] = [
-  { id: 'v1', productId: 'p1', flavour: 'Double Rich Chocolate', packSize: 2, packUnit: 'lb', mrp: 2799, skuCode: 'ON-GSW-DRC', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v2', productId: 'p1', flavour: 'Double Rich Chocolate', packSize: 5, packUnit: 'lb', mrp: 5999, skuCode: 'ON-GSW-DRC-5', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v3', productId: 'p1', flavour: 'Vanilla Ice Cream', packSize: 5, packUnit: 'lb', mrp: 5999, skuCode: 'ON-GSW-VIC', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v4', productId: 'p2', flavour: 'Chocolate Bliss', packSize: 1.6, packUnit: 'lb', mrp: 3299, skuCode: 'ON-GSI-CHB', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v5', productId: 'p3', flavour: 'Rich Chocolate', packSize: 1, packUnit: 'kg', mrp: 2699, skuCode: 'MB-BPW-RC', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v6', productId: 'p3', flavour: 'Cookies & Cream', packSize: 2, packUnit: 'kg', mrp: 4799, skuCode: 'MB-BPW-CC', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v7', productId: 'p4', flavour: 'Chocolate', packSize: 3, packUnit: 'kg', mrp: 1999, skuCode: 'MB-SGX-CHO', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v8', productId: 'p5', flavour: 'Chocolate', packSize: 5, packUnit: 'lb', mrp: 6499, skuCode: 'AV-ISO-CHO', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v9', productId: 'p5', flavour: 'Strawberry', packSize: 5, packUnit: 'lb', mrp: 6499, skuCode: 'AV-ISO-STR', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'v10', productId: 'p6', flavour: 'Unflavoured', packSize: 90, packUnit: 'servings', mrp: 1299, skuCode: 'GNC-TFO-UNF', unitsPerCarton: 24, active: true, createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'v1', productId: 'p1', flavour: 'Double Rich Chocolate', packSize: 2, packUnit: 'lb', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Double Rich Chocolate - 2lb', mrp: 2799, skuCode: 'ON-GSW-DRC', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v2', productId: 'p1', flavour: 'Double Rich Chocolate', packSize: 5, packUnit: 'lb', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Double Rich Chocolate - 5lb', mrp: 5999, skuCode: 'ON-GSW-DRC-5', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v3', productId: 'p1', flavour: 'Vanilla Ice Cream', packSize: 5, packUnit: 'lb', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Vanilla Ice Cream - 5lb', mrp: 5999, skuCode: 'ON-GSW-VIC', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v4', productId: 'p2', flavour: 'Chocolate Bliss', packSize: 1.6, packUnit: 'lb', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Isolate - Chocolate Bliss - 1.6lb', mrp: 3299, skuCode: 'ON-GSI-CHB', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v5', productId: 'p3', flavour: 'Rich Chocolate', packSize: 1, packUnit: 'kg', packagingType: 'pouch', skuName: 'MuscleBlaze - Biozyme Performance Whey - Rich Chocolate - 1kg', mrp: 2699, skuCode: 'MB-BPW-RC', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v6', productId: 'p3', flavour: 'Cookies & Cream', packSize: 2, packUnit: 'kg', packagingType: 'pouch', skuName: 'MuscleBlaze - Biozyme Performance Whey - Cookies & Cream - 2kg', mrp: 4799, skuCode: 'MB-BPW-CC', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v7', productId: 'p4', flavour: 'Chocolate', packSize: 3, packUnit: 'kg', packagingType: 'box', skuName: 'MuscleBlaze - Super Gainer XXL - Chocolate - 3kg', mrp: 1999, skuCode: 'MB-SGX-CHO', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v8', productId: 'p5', flavour: 'Chocolate', packSize: 5, packUnit: 'lb', packagingType: 'tub', skuName: 'Avatar Nutrition - ISO Pure - Chocolate - 5lb', mrp: 6499, skuCode: 'AV-ISO-CHO', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v9', productId: 'p5', flavour: 'Strawberry', packSize: 5, packUnit: 'lb', packagingType: 'tub', skuName: 'Avatar Nutrition - ISO Pure - Strawberry - 5lb', mrp: 6499, skuCode: 'AV-ISO-STR', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v10', productId: 'p6', flavour: 'Unflavoured', packSize: 90, packUnit: 'pcs', packagingType: 'bottle', skuName: 'GNC - Triple Strength Fish Oil - Unflavoured - 90pcs', mrp: 1299, skuCode: 'GNC-TFO-UNF', unitsPerCarton: 24, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== VENDORS ====================

@@ -1,4 +1,4 @@
-import { mockBrands } from '../mock-data'
+import { mockBrands, mockProducts } from '../mock-data'
 import type { Brand } from '../types'
 import { delay, generateId, nowISO } from './_mock'
 
@@ -14,7 +14,20 @@ export async function getBrand(id: string): Promise<Brand> {
   return b
 }
 
-export async function createBrand(data: { name: string; logoUrl?: string }): Promise<Brand> {
+export type CreateBrandData = {
+  name: string
+  logoUrl?: string
+  distributorName?: string
+  contactPerson?: string
+  contactEmail?: string
+  contactMobile?: string
+  website?: string
+  description?: string
+  internalRemarks?: string
+  onboardingDate?: string
+}
+
+export async function createBrand(data: CreateBrandData): Promise<Brand> {
   await delay(400)
   const slug = data.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
   const brand: Brand = { id: generateId(), slug, active: true, createdAt: nowISO(), ...data }
@@ -22,10 +35,20 @@ export async function createBrand(data: { name: string; logoUrl?: string }): Pro
   return brand
 }
 
-export async function updateBrand(id: string, data: Partial<Pick<Brand, 'name' | 'logoUrl' | 'active'>>): Promise<Brand> {
+export async function updateBrand(id: string, data: Partial<Omit<Brand, 'id' | 'slug' | 'createdAt'>>): Promise<Brand> {
   await delay(300)
   const idx = mockBrands.findIndex(b => b.id === id)
   if (idx === -1) throw new Error('Brand not found.')
   mockBrands[idx] = { ...mockBrands[idx], ...data }
   return mockBrands[idx]
+}
+
+export async function deleteBrand(id: string): Promise<void> {
+  await delay(300)
+  const idx = mockBrands.findIndex(b => b.id === id)
+  if (idx === -1) throw new Error('Brand not found.')
+  const brand = mockBrands[idx]
+  const inUse = mockProducts.some(p => p.brandId === id)
+  if (inUse) throw new Error(`Cannot delete "${brand.name}" — it has products linked. Deactivate it instead.`)
+  mockBrands.splice(idx, 1)
 }

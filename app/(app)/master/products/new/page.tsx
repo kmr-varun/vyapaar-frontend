@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
 import { createProduct } from '@/lib/services/products'
-import type { Brand, ProductCategory } from '@/lib/types'
+import { getCategories } from '@/lib/services/categories'
+import type { Brand, Category } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -13,28 +14,19 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ChevronRight } from 'lucide-react'
 
-const CATEGORIES: { value: ProductCategory; label: string }[] = [
-  { value: 'whey', label: 'Whey Protein' },
-  { value: 'isolate', label: 'Isolate' },
-  { value: 'gainer', label: 'Mass Gainer' },
-  { value: 'pre-workout', label: 'Pre-Workout' },
-  { value: 'creatine', label: 'Creatine' },
-  { value: 'amino', label: 'Amino Acids' },
-  { value: 'vitamins', label: 'Vitamins & Health' },
-  { value: 'fat-burner', label: 'Fat Burner' },
-  { value: 'other', label: 'Other' },
-]
-
 const GST_RATES = [5, 12, 18, 28]
 
 export default function NewProductPage() {
   const router = useRouter()
   const [brands, setBrands] = useState<Brand[]>([])
-  const [form, setForm] = useState({ brandId: '', name: '', category: '' as ProductCategory | '', description: '', hsnCode: '', gstRate: 18 })
+  const [categories, setCategories] = useState<Category[]>([])
+  const [form, setForm] = useState({ brandId: '', name: '', category: '', description: '', hsnCode: '', gstRate: 18 })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  useEffect(() => { getBrands().then(setBrands) }, [])
+  useEffect(() => {
+    Promise.all([getBrands(), getCategories()]).then(([b, c]) => { setBrands(b); setCategories(c) })
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -48,7 +40,7 @@ export default function NewProductPage() {
       await createProduct({
         brandId: form.brandId,
         name: form.name.trim(),
-        category: form.category as ProductCategory,
+        category: form.category,
         description: form.description || undefined,
         hsnCode: form.hsnCode.trim(),
         gstRate: form.gstRate,
@@ -83,13 +75,19 @@ export default function NewProductPage() {
             <SelectContent>{brands.filter(b => b.active).map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
           </Select>
         </div>
+
         <div className="space-y-1.5">
           <Label>Category <span className="text-destructive">*</span></Label>
-          <Select value={form.category} onValueChange={v => setForm(f => ({ ...f, category: v as ProductCategory }))}>
+          <Select value={form.category} onValueChange={v => setForm(f => ({ ...f, category: v ?? f.category }))}>
             <SelectTrigger>
-              <SelectValue>{(val: string) => val ? (CATEGORIES.find(c => c.value === val)?.label ?? val) : 'Select category'}</SelectValue>
+              <SelectValue>{(val: string) => val ? (categories.find(c => c.name === val)?.name ?? val) : 'Select category'}</SelectValue>
             </SelectTrigger>
-            <SelectContent>{CATEGORIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
+            <SelectContent>
+              {categories.length === 0 && (
+                <SelectItem value="__empty__" disabled>No categories — add via Master › Categories</SelectItem>
+              )}
+              {categories.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
+            </SelectContent>
           </Select>
         </div>
 
@@ -107,6 +105,7 @@ export default function NewProductPage() {
           <Label>HSN Code <span className="text-destructive">*</span></Label>
           <Input placeholder="e.g. 21069099" value={form.hsnCode} onChange={e => setForm(f => ({ ...f, hsnCode: e.target.value }))} disabled={saving} />
         </div>
+
         <div className="space-y-1.5">
           <Label>GST Rate <span className="text-destructive">*</span></Label>
           <Select value={String(form.gstRate)} onValueChange={v => setForm(f => ({ ...f, gstRate: Number(v) }))}>

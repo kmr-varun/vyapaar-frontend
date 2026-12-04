@@ -35,25 +35,41 @@ export interface Brand {
   slug: string
   active: boolean
   createdAt: string
+  // Extended fields
+  distributorName?: string
+  contactPerson?: string
+  contactEmail?: string
+  contactMobile?: string
+  website?: string
+  description?: string
+  internalRemarks?: string
+  onboardingDate?: string
 }
 
-export type ProductCategory =
-  | 'whey'
-  | 'isolate'
-  | 'gainer'
-  | 'pre-workout'
-  | 'creatine'
-  | 'amino'
-  | 'vitamins'
-  | 'fat-burner'
-  | 'other'
+export interface Category {
+  id: string
+  name: string
+  code: string
+  description?: string
+  status: 'active' | 'inactive'
+  createdAt: string
+}
+
+export interface Flavour {
+  id: string
+  name: string
+  code: string
+  description?: string
+  status: 'active' | 'inactive'
+  createdAt: string
+}
 
 export interface Product {
   id: string
   brandId: string
   name: string
   slug: string
-  category: ProductCategory
+  category: string
   description?: string
   imageUrl?: string
   hsnCode: string
@@ -62,18 +78,25 @@ export interface Product {
   createdAt: string
 }
 
+export type PackagingType = 'jar' | 'pouch' | 'bottle' | 'box' | 'sachet' | 'tub'
+
 export interface Variant {
   id: string
   productId: string
   flavour: string
   packSize: number
-  packUnit: 'kg' | 'lb' | 'g' | 'ml' | 'L' | 'servings'
+  packUnit: 'kg' | 'lb' | 'g' | 'mg' | 'ml' | 'L' | 'pcs'
+  packagingType?: PackagingType
+  skuName?: string
+  description?: string
   mrp: number
   skuCode: string
   imageUrl?: string
   unitsPerCarton: number
   active: boolean
   createdAt: string
+  updatedAt?: string
+  updatedBy?: string
 }
 
 export interface Vendor {

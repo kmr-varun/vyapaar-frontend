@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
 import { getProducts } from '@/lib/services/products'
-import type { Brand, Product, ProductCategory } from '@/lib/types'
+import type { Brand, Product } from '@/lib/types'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { ShoppingCart, Search, Package2 } from 'lucide-react'
 
-const CATEGORIES: { value: ProductCategory | 'all'; label: string }[] = [
+const CATEGORIES: { value: string; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'whey', label: 'Whey' },
   { value: 'isolate', label: 'Isolate' },
@@ -19,6 +19,9 @@ const CATEGORIES: { value: ProductCategory | 'all'; label: string }[] = [
   { value: 'amino', label: 'Amino' },
   { value: 'vitamins', label: 'Vitamins' },
   { value: 'fat-burner', label: 'Fat Burner' },
+  { value: 'Whey Protein', label: 'Whey Protein' },
+  { value: 'Isolate', label: 'Isolate' },
+  { value: 'Mass Gainer', label: 'Mass Gainer' },
 ]
 
 const BRAND_GRADIENTS = [
@@ -43,7 +46,7 @@ export default function CatalogPage() {
   const [brands, setBrands] = useState<Brand[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [search, setSearch] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState<ProductCategory | 'all'>('all')
+  const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [cartCount, setCartCount] = useState(0)
   const [loading, setLoading] = useState(true)
 
