@@ -31,8 +31,9 @@ function initials(s: string): string {
   return s.trim().split(/[\s\-\/]+/).map(w => w[0] ?? '').join('').toUpperCase()
 }
 
-function buildSkuCode(brandName: string, productName: string, flavour: string): string {
-  return [initials(brandName), initials(productName), flavour ? initials(flavour) : ''].filter(Boolean).join('-')
+function buildSkuCode(brandName: string, productName: string, flavour: string, packSize?: string, packUnit?: string): string {
+  const packPart = packSize && packUnit ? `${packSize}${packUnit}` : ''
+  return [initials(brandName), initials(productName), flavour ? initials(flavour) : '', packPart].filter(Boolean).join('-')
 }
 
 function buildSkuName(brandName: string, productName: string, flavour: string, packSize: string, packUnit: string): string {
@@ -73,12 +74,12 @@ export default function NewVariantPage() {
   const selectedProduct = products.find(p => p.id === form.productId)
   const selectedBrand = selectedProduct ? brands.find(b => b.id === selectedProduct.brandId) : undefined
 
-  // Auto-generate SKU code when product/flavour changes
+  // Auto-generate SKU code when product/flavour/packSize/packUnit changes
   useEffect(() => {
     if (skuManuallyEdited) return
     if (!selectedProduct) return
-    setForm(f => ({ ...f, skuCode: buildSkuCode(selectedBrand?.name ?? '', selectedProduct.name, f.flavour) }))
-  }, [form.productId, form.flavour, selectedProduct, selectedBrand, skuManuallyEdited])
+    setForm(f => ({ ...f, skuCode: buildSkuCode(selectedBrand?.name ?? '', selectedProduct.name, f.flavour, f.packSize, f.packUnit) }))
+  }, [form.productId, form.flavour, form.packSize, form.packUnit, selectedProduct, selectedBrand, skuManuallyEdited])
 
   // Auto-generate SKU name when product/flavour/size/unit changes
   useEffect(() => {
@@ -107,7 +108,7 @@ export default function NewVariantPage() {
     setError('')
     setSaving(true)
     try {
-      const fallbackSku = buildSkuCode(selectedBrand?.name ?? '', selectedProduct?.name ?? '', form.flavour)
+      const fallbackSku = buildSkuCode(selectedBrand?.name ?? '', selectedProduct?.name ?? '', form.flavour, form.packSize, form.packUnit)
       await createVariant({
         productId: form.productId,
         flavour: form.flavour.trim(),

@@ -22,22 +22,22 @@ export async function createProduct(data: {
   name: string
   category: string
   description?: string
-  hsnCode: string
-  gstRate: number
   imageUrl?: string
+  createdBy?: string
 }): Promise<Product> {
   await delay(400)
   const slug = data.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-  const product: Product = { id: generateId(), slug, active: true, createdAt: nowISO(), ...data }
+  const now = nowISO()
+  const product: Product = { id: generateId(), slug, active: true, createdAt: now, updatedAt: now, updatedBy: data.createdBy, ...data }
   mockProducts.push(product)
   return product
 }
 
-export async function updateProduct(id: string, data: Partial<Omit<Product, 'id' | 'createdAt'>>): Promise<Product> {
+export async function updateProduct(id: string, data: Partial<Omit<Product, 'id' | 'createdAt'>>, updatedBy?: string): Promise<Product> {
   await delay(300)
   const idx = mockProducts.findIndex(p => p.id === id)
   if (idx === -1) throw new Error('Product not found.')
-  mockProducts[idx] = { ...mockProducts[idx], ...data }
+  mockProducts[idx] = { ...mockProducts[idx], ...data, updatedAt: nowISO(), updatedBy: updatedBy ?? mockProducts[idx].updatedBy }
   return mockProducts[idx]
 }
 

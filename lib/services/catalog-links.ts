@@ -53,6 +53,7 @@ export async function getCatalogLinkByToken(token: string): Promise<CatalogLink 
 export async function createCatalogLink(data: {
   title: string
   brandIds: string[]
+  categoryIds?: string[]
   productIds: string[]
   createdBy: string
 }): Promise<CatalogLink> {
@@ -61,6 +62,7 @@ export async function createCatalogLink(data: {
     token: generateToken(),
     title: data.title,
     brandIds: data.brandIds,
+    categoryIds: data.categoryIds ?? [],
     productIds: data.productIds,
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     createdBy: data.createdBy,

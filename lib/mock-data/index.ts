@@ -46,21 +46,21 @@ export const mockFlavours: Flavour[] = [
 
 // ==================== BRANDS ====================
 export const mockBrands: Brand[] = [
-  { id: 'br1', name: 'Optimum Nutrition', slug: 'optimum-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'Nutritech Distributors', contactPerson: 'Kapil Narayan', contactMobile: '9900112233', contactEmail: 'kapil@nutritech.in', website: 'https://www.optimumnutrition.com', onboardingDate: '2026-11-02' },
-  { id: 'br2', name: 'MuscleBlaze', slug: 'muscleblaze', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'HealthSupply Co.', contactPerson: 'Sunita Rao', contactMobile: '9900112244', onboardingDate: '2026-11-02' },
-  { id: 'br3', name: 'GNC', slug: 'gnc', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'FitnessPro Wholesale', contactPerson: 'Rajan Iyer', contactMobile: '9900112255', onboardingDate: '2026-11-02' },
-  { id: 'br4', name: 'Avatar Nutrition', slug: 'avatar-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'Nutritech Distributors', contactPerson: 'Kapil Narayan', contactMobile: '9900112233', onboardingDate: '2026-11-02' },
-  { id: 'br5', name: 'MyProtein', slug: 'myprotein', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', distributorName: 'HealthSupply Co.', contactPerson: 'Sunita Rao', contactMobile: '9900112244', onboardingDate: '2026-11-02' },
+  { id: 'br1', name: 'Optimum Nutrition', slug: 'optimum-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1', website: 'https://www.optimumnutrition.com' },
+  { id: 'br2', name: 'MuscleBlaze', slug: 'muscleblaze', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'br3', name: 'GNC', slug: 'gnc', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'br4', name: 'Avatar Nutrition', slug: 'avatar-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'br5', name: 'MyProtein', slug: 'myprotein', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== PRODUCTS ====================
 export const mockProducts: Product[] = [
-  { id: 'p1', brandId: 'br1', name: 'Gold Standard 100% Whey', slug: 'gold-standard-100-whey', category: 'whey', description: 'The world\'s best-selling whey protein powder.', hsnCode: '21069099', gstRate: 18, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'p2', brandId: 'br1', name: 'Gold Standard 100% Isolate', slug: 'gold-standard-isolate', category: 'isolate', description: 'Ultra-filtered whey protein isolate.', hsnCode: '21069099', gstRate: 18, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'p3', brandId: 'br2', name: 'Biozyme Performance Whey', slug: 'biozyme-performance-whey', category: 'whey', description: 'Enhanced absorption with DigeZyme®.', hsnCode: '21069099', gstRate: 18, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'p4', brandId: 'br2', name: 'Super Gainer XXL', slug: 'super-gainer-xxl', category: 'gainer', description: 'High-calorie mass gainer for hard gainers.', hsnCode: '21069099', gstRate: 18, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'p5', brandId: 'br4', name: 'ISO Pure', slug: 'iso-pure', category: 'isolate', description: 'Zero carb whey protein isolate.', hsnCode: '21069099', gstRate: 18, active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'p6', brandId: 'br3', name: 'Triple Strength Fish Oil', slug: 'triple-strength-fish-oil', category: 'vitamins', description: 'Omega-3 fish oil supplement.', hsnCode: '15041000', gstRate: 12, active: true, createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'p1', brandId: 'br1', name: 'Gold Standard 100% Whey', slug: 'gold-standard-100-whey', category: 'Whey Protein', description: 'The world\'s best-selling whey protein powder.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p2', brandId: 'br1', name: 'Gold Standard 100% Isolate', slug: 'gold-standard-isolate', category: 'Isolate', description: 'Ultra-filtered whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p3', brandId: 'br2', name: 'Biozyme Performance Whey', slug: 'biozyme-performance-whey', category: 'Whey Protein', description: 'Enhanced absorption with DigeZyme®.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p4', brandId: 'br2', name: 'Super Gainer XXL', slug: 'super-gainer-xxl', category: 'Mass Gainer', description: 'High-calorie mass gainer for hard gainers.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p5', brandId: 'br4', name: 'ISO Pure', slug: 'iso-pure', category: 'Isolate', description: 'Zero carb whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p6', brandId: 'br3', name: 'Triple Strength Fish Oil', slug: 'triple-strength-fish-oil', category: 'Vitamins & Health', description: 'Omega-3 fish oil supplement.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== VARIANTS ====================
@@ -79,9 +79,9 @@ export const mockVariants: Variant[] = [
 
 // ==================== VENDORS ====================
 export const mockVendors: Vendor[] = [
-  { id: 'vnd1', name: 'Nutritech Distributors', gstin: '27AABCN1234F1Z5', contactName: 'Kapil Narayan', mobile: '9900112233', email: 'kapil@nutritech.in', address: 'Plot 14, MIDC, Pune 411019', paymentTerms: 'Net 30', active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'vnd2', name: 'HealthSupply Co.', gstin: '07AABCH5678G1Z2', contactName: 'Sunita Rao', mobile: '9900112244', email: 'sunita@healthsupply.in', address: '23 Nehru Place, New Delhi 110019', paymentTerms: 'Net 15', active: true, createdAt: '2026-11-02T09:00:00Z' },
-  { id: 'vnd3', name: 'FitnessPro Wholesale', gstin: '29AABCF9012H1Z9', contactName: 'Rajan Iyer', mobile: '9900112255', address: '45 Rajaji Nagar, Bangalore 560010', paymentTerms: 'Advance', active: true, createdAt: '2026-11-02T09:00:00Z' },
+  { id: 'vnd1', name: 'Nutritech Distributors', gstin: '27AABCN1234F1Z5', contactName: 'Kapil Narayan', mobile: '9900112233', email: 'kapil@nutritech.in', address: 'Plot 14, MIDC, Pune 411019', paymentTerms: 'Net 30', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'vnd2', name: 'HealthSupply Co.', gstin: '07AABCH5678G1Z2', contactName: 'Sunita Rao', mobile: '9900112244', email: 'sunita@healthsupply.in', address: '23 Nehru Place, New Delhi 110019', paymentTerms: 'Net 15', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'vnd3', name: 'FitnessPro Wholesale', gstin: '29AABCF9012H1Z9', contactName: 'Rajan Iyer', mobile: '9900112255', address: '45 Rajaji Nagar, Bangalore 560010', paymentTerms: 'Advance', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== VENDOR PRICE RULES ====================
@@ -403,6 +403,7 @@ export const mockCatalogLinks: CatalogLink[] = [
     token: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4',
     title: 'MuscleBlaze Whey Range - FitLife Store',
     brandIds: ['br2'],
+    categoryIds: [],
     productIds: [],
     expiresAt: new Date(Date.now() + 20 * 60 * 60 * 1000).toISOString(),
     createdBy: 'u2',
@@ -416,6 +417,7 @@ export const mockCatalogLinks: CatalogLink[] = [
     token: 'b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5',
     title: 'Full Catalog - ProSports Nutrition',
     brandIds: ['br1', 'br2', 'br3'],
+    categoryIds: [],
     productIds: [],
     expiresAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
     createdBy: 'u2',

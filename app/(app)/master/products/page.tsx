@@ -4,49 +4,42 @@ import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
 import { getProducts, updateProduct, deleteProduct } from '@/lib/services/products'
+import { getUsers } from '@/lib/services/auth'
 import type { Brand, Product } from '@/lib/types'
+import type { User } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react'
+import { format } from 'date-fns'
 
-const CATEGORY_COLORS: Record<string, string> = {
-  'Whey Protein': 'bg-blue-500/10 text-blue-400',
-  whey: 'bg-blue-500/10 text-blue-400',
-  'Isolate': 'bg-purple-500/10 text-purple-400',
-  isolate: 'bg-purple-500/10 text-purple-400',
-  'Mass Gainer': 'bg-orange-500/10 text-orange-400',
-  gainer: 'bg-orange-500/10 text-orange-400',
-  'Pre-Workout': 'bg-red-500/10 text-red-400',
-  'pre-workout': 'bg-red-500/10 text-red-400',
-  'Creatine': 'bg-cyan-500/10 text-cyan-400',
-  creatine: 'bg-cyan-500/10 text-cyan-400',
-  'Amino Acids': 'bg-green-500/10 text-green-400',
-  amino: 'bg-green-500/10 text-green-400',
-  'Vitamins & Health': 'bg-yellow-500/10 text-yellow-400',
-  vitamins: 'bg-yellow-500/10 text-yellow-400',
-  'Fat Burner': 'bg-pink-500/10 text-pink-400',
-  'fat-burner': 'bg-pink-500/10 text-pink-400',
+function fmtDate(iso?: string) {
+  if (!iso) return '—'
+  try { return format(new Date(iso), 'dd MMM yyyy') } catch { return iso }
+}
+
+function firstName(fullName: string) {
+  return fullName.split(' ')[0]
 }
 
 export default function ProductsPage() {
   const [brands, setBrands] = useState<Brand[]>([])
   const [products, setProducts] = useState<Product[]>([])
+  const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [brandFilter, setBrandFilter] = useState('all')
-  const [showInactive, setShowInactive] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('active')
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
     try {
-      const [b, p] = await Promise.all([getBrands(true), getProducts(undefined, true)])
-      setBrands(b); setProducts(p)
+      const [b, p, u] = await Promise.all([getBrands(true), getProducts(undefined, true), getUsers()])
+      setBrands(b); setProducts(p); setUsers(u)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to load.')
     } finally { setLoading(false) }
@@ -54,8 +47,11 @@ export default function ProductsPage() {
 
   useEffect(() => { load() }, [load])
 
+  const userMap = Object.fromEntries(users.map(u => [u.id, u.name]))
+
   const filtered = products.filter(p => {
-    if (!showInactive && !p.active) return false
+    if (statusFilter === 'active' && !p.active) return false
+    if (statusFilter === 'inactive' && p.active) return false
     if (brandFilter !== 'all' && p.brandId !== brandFilter) return false
     if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false
     return true
@@ -92,9 +88,16 @@ export default function ProductsPage() {
               {brands.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
             </SelectContent>
           </Select>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
-            <Switch checked={showInactive} onCheckedChange={setShowInactive} /> Show inactive
-          </label>
+          <Select value={statusFilter} onValueChange={v => { if (v) setStatusFilter(v as typeof statusFilter) }}>
+            <SelectTrigger className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div className="rounded-lg border border-border overflow-x-auto">
           {loading ? (
@@ -102,15 +105,14 @@ export default function ProductsPage() {
           ) : error ? (
             <div className="flex items-center justify-center h-32 text-destructive text-sm">{error}</div>
           ) : (
-            <table className="w-full text-sm min-w-[600px]">
+            <table className="w-full text-sm min-w-[700px]">
               <thead className="bg-muted/40">
                 <tr>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Product</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Brand</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Category</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">HSN</th>
-                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">GST %</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Last Updated</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated By</th>
                   <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
                   <th className="px-4 py-3 w-24 font-medium text-muted-foreground"></th>
                 </tr>
@@ -118,7 +120,7 @@ export default function ProductsPage() {
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="text-center text-muted-foreground px-4 py-12">
+                    <td colSpan={7} className="text-center text-muted-foreground px-4 py-12">
                       {search || brandFilter !== 'all' ? 'No products match your filters.' : 'No products yet.'}
                     </td>
                   </tr>
@@ -127,16 +129,13 @@ export default function ProductsPage() {
                     <td className="px-4 py-3 font-medium">{product.name}</td>
                     <td className="px-4 py-3 text-muted-foreground">{brandMap[product.brandId] ?? '—'}</td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${CATEGORY_COLORS[product.category] ?? 'bg-muted text-muted-foreground'}`}>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
                         {product.category}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">{product.hsnCode}</td>
-                    <td className="px-4 py-3 text-right">{product.gstRate}%</td>
-                    <td className="px-4 py-3">
-                      <Badge variant={product.active ? 'default' : 'secondary'} className="text-xs">
-                        {product.active ? 'Active' : 'Inactive'}
-                      </Badge>
+                    <td className="px-4 py-3 text-muted-foreground text-xs">{fmtDate(product.updatedAt)}</td>
+                    <td className="px-4 py-3 text-muted-foreground text-xs">
+                      {product.updatedBy ? firstName(userMap[product.updatedBy] ?? product.updatedBy) : '—'}
                     </td>
                     <td className="px-4 py-3">
                       <Switch
@@ -172,7 +171,6 @@ export default function ProductsPage() {
           )}
         </div>
       </div>
-
     </div>
   )
 }

@@ -3,31 +3,40 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { getBrands, updateBrand, deleteBrand } from '@/lib/services/brands'
+import { getUsers } from '@/lib/services/auth'
 import type { Brand } from '@/lib/types'
+import type { User } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Plus, Search, Package2, Pencil, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 
-function fmtDate(iso: string) {
+function fmtDate(iso?: string) {
+  if (!iso) return '—'
   try { return format(new Date(iso), 'dd MMM yyyy') } catch { return iso }
+}
+
+function firstName(fullName: string) {
+  return fullName.split(' ')[0]
 }
 
 export default function BrandsPage() {
   const [brands, setBrands] = useState<Brand[]>([])
+  const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [showInactive, setShowInactive] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('active')
 
   const load = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
-      const data = await getBrands(true)
+      const [data, u] = await Promise.all([getBrands(true), getUsers()])
       setBrands(data)
+      setUsers(u)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to load brands.')
     } finally {
@@ -37,8 +46,11 @@ export default function BrandsPage() {
 
   useEffect(() => { load() }, [load])
 
+  const userMap = Object.fromEntries(users.map(u => [u.id, u.name]))
+
   const filtered = brands.filter(b => {
-    if (!showInactive && !b.active) return false
+    if (statusFilter === 'active' && !b.active) return false
+    if (statusFilter === 'inactive' && b.active) return false
     if (search && !b.name.toLowerCase().includes(search.toLowerCase())) return false
     return true
   })
@@ -68,10 +80,16 @@ export default function BrandsPage() {
               className="pl-9"
             />
           </div>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
-            <Switch checked={showInactive} onCheckedChange={setShowInactive} />
-            Show inactive
-          </label>
+          <Select value={statusFilter} onValueChange={v => { if (v) setStatusFilter(v as typeof statusFilter) }}>
+            <SelectTrigger className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="rounded-lg border border-border overflow-x-auto">
@@ -84,10 +102,9 @@ export default function BrandsPage() {
               <thead className="bg-muted/40">
                 <tr>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Brand</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Distributor</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Contact</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Onboarded</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Website</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Last Updated</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated By</th>
                   <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
                   <th className="px-4 py-3 w-24 font-medium text-muted-foreground"></th>
                 </tr>
@@ -95,7 +112,7 @@ export default function BrandsPage() {
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center text-muted-foreground px-4 py-12 text-sm">
+                    <td colSpan={6} className="text-center text-muted-foreground px-4 py-12 text-sm">
                       {search ? 'No brands match your search.' : 'No brands yet. Add one to get started.'}
                     </td>
                   </tr>
@@ -103,35 +120,26 @@ export default function BrandsPage() {
                   <tr key={brand.id} className={`border-t border-border hover:bg-muted/20 ${!brand.active ? 'opacity-50' : ''}`}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded bg-muted flex items-center justify-center shrink-0">
-                          <Package2 className="w-3.5 h-3.5 text-muted-foreground" />
-                        </div>
-                        <div>
-                          <p className="font-medium">{brand.name}</p>
-                          {brand.website && (
-                            <a href={brand.website} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline truncate max-w-[160px] block">
-                              {brand.website.replace(/^https?:\/\//, '')}
-                            </a>
+                        <div className="w-7 h-7 rounded bg-muted flex items-center justify-center shrink-0 overflow-hidden">
+                          {brand.logoUrl ? (
+                            <img src={brand.logoUrl} alt={brand.name} className="w-full h-full object-contain" />
+                          ) : (
+                            <Package2 className="w-3.5 h-3.5 text-muted-foreground" />
                           )}
                         </div>
+                        <p className="font-medium">{brand.name}</p>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{brand.distributorName ?? '—'}</td>
-                    <td className="px-4 py-3">
-                      {brand.contactPerson ? (
-                        <div>
-                          <p className="text-sm">{brand.contactPerson}</p>
-                          <p className="text-xs text-muted-foreground">{brand.contactMobile}</p>
-                        </div>
-                      ) : <span className="text-muted-foreground">—</span>}
-                    </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {brand.onboardingDate ? fmtDate(brand.onboardingDate) : fmtDate(brand.createdAt)}
+                      {brand.website ? (
+                        <a href={brand.website} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline truncate max-w-[160px] block">
+                          {brand.website.replace(/^https?:\/\//, '')}
+                        </a>
+                      ) : '—'}
                     </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={brand.active ? 'default' : 'secondary'} className="text-xs">
-                        {brand.active ? 'Active' : 'Inactive'}
-                      </Badge>
+                    <td className="px-4 py-3 text-muted-foreground text-xs">{fmtDate(brand.updatedAt)}</td>
+                    <td className="px-4 py-3 text-muted-foreground text-xs">
+                      {brand.updatedBy ? (firstName(userMap[brand.updatedBy] ?? brand.updatedBy)) : '—'}
                     </td>
                     <td className="px-4 py-3">
                       <Switch

@@ -14,18 +14,19 @@ export async function getVendor(id: string): Promise<Vendor> {
   return v
 }
 
-export async function createVendor(data: Omit<Vendor, 'id' | 'active' | 'createdAt'>): Promise<Vendor> {
+export async function createVendor(data: Omit<Vendor, 'id' | 'active' | 'createdAt' | 'updatedAt' | 'updatedBy'>, createdBy?: string): Promise<Vendor> {
   await delay(400)
-  const vendor: Vendor = { id: generateId(), active: true, createdAt: nowISO(), ...data }
+  const now = nowISO()
+  const vendor: Vendor = { id: generateId(), active: true, createdAt: now, updatedAt: now, updatedBy: createdBy, ...data }
   mockVendors.push(vendor)
   return vendor
 }
 
-export async function updateVendor(id: string, data: Partial<Omit<Vendor, 'id' | 'createdAt'>>): Promise<Vendor> {
+export async function updateVendor(id: string, data: Partial<Omit<Vendor, 'id' | 'createdAt'>>, updatedBy?: string): Promise<Vendor> {
   await delay(300)
   const idx = mockVendors.findIndex(v => v.id === id)
   if (idx === -1) throw new Error('Vendor not found.')
-  mockVendors[idx] = { ...mockVendors[idx], ...data }
+  mockVendors[idx] = { ...mockVendors[idx], ...data, updatedAt: nowISO(), updatedBy: updatedBy ?? mockVendors[idx].updatedBy }
   return mockVendors[idx]
 }
 

@@ -3,23 +3,32 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { getVendors, getVendorPriceRules, updateVendor, deleteVendor, deleteVendorPriceRule } from '@/lib/services/vendors'
+import { getUsers } from '@/lib/services/auth'
 import { getVariants } from '@/lib/services/variants'
 import type { Vendor, VendorPriceRule, Variant } from '@/lib/types'
+import type { User } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 
 const inrFmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 })
-const fmtDate = (s: string) => { try { return format(new Date(s), 'dd MMM yyyy') } catch { return s } }
+const fmtDate = (s?: string) => { if (!s) return '—'; try { return format(new Date(s), 'dd MMM yyyy') } catch { return s } }
+
+function firstName(fullName: string) {
+  return fullName.split(' ')[0]
+}
 
 export default function VendorsPage() {
   const [vendors, setVendors] = useState<Vendor[]>([])
   const [variants, setVariants] = useState<Variant[]>([])
+  const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('active')
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null)
   const [rules, setRules] = useState<VendorPriceRule[]>([])
   const [rulesLoading, setRulesLoading] = useState(false)
@@ -27,8 +36,8 @@ export default function VendorsPage() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [v, vars] = await Promise.all([getVendors(true), getVariants(undefined, true)])
-      setVendors(v); setVariants(vars)
+      const [v, vars, u] = await Promise.all([getVendors(true), getVariants(undefined, true), getUsers()])
+      setVendors(v); setVariants(vars); setUsers(u)
     } catch {}
     setLoading(false)
   }, [])
@@ -47,7 +56,14 @@ export default function VendorsPage() {
 
   useEffect(() => { loadRules() }, [loadRules])
 
-  const filtered = vendors.filter(v => !search || v.name.toLowerCase().includes(search.toLowerCase()) || v.mobile.includes(search))
+  const userMap = Object.fromEntries(users.map(u => [u.id, u.name]))
+
+  const filtered = vendors.filter(v => {
+    if (statusFilter === 'active' && !v.active) return false
+    if (statusFilter === 'inactive' && v.active) return false
+    if (search && !v.name.toLowerCase().includes(search.toLowerCase()) && !v.mobile.includes(search)) return false
+    return true
+  })
   const variantMap = Object.fromEntries(variants.map(v => [v.id, v]))
 
   return (
@@ -65,11 +81,19 @@ export default function VendorsPage() {
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <div className="relative flex-1 max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input placeholder="Search vendors…" value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
           </div>
+          <Select value={statusFilter} onValueChange={v => { if (v) setStatusFilter(v as typeof statusFilter) }}>
+            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="rounded-lg border border-border overflow-x-auto">
@@ -78,14 +102,15 @@ export default function VendorsPage() {
           ) : filtered.length === 0 ? (
             <div className="flex items-center justify-center h-24 text-muted-foreground text-sm">No vendors found.</div>
           ) : (
-            <table className="w-full text-sm min-w-[600px]">
+            <table className="w-full text-sm min-w-[700px]">
               <thead className="bg-muted/40">
                 <tr>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Vendor</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Contact</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Mobile</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Terms</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Last Updated</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated By</th>
                   <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
                   <th className="px-4 py-3 w-24 font-medium text-muted-foreground"></th>
                 </tr>
@@ -101,8 +126,9 @@ export default function VendorsPage() {
                     <td className="px-4 py-3 text-muted-foreground">{v.contactName}</td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{v.mobile}</td>
                     <td className="px-4 py-3 text-muted-foreground">{v.paymentTerms}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant={v.active ? 'default' : 'secondary'} className="text-xs">{v.active ? 'Active' : 'Inactive'}</Badge>
+                    <td className="px-4 py-3 text-muted-foreground text-xs">{fmtDate(v.updatedAt)}</td>
+                    <td className="px-4 py-3 text-muted-foreground text-xs">
+                      {v.updatedBy ? firstName(userMap[v.updatedBy] ?? v.updatedBy) : '—'}
                     </td>
                     <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                       <Switch checked={v.active} onCheckedChange={async () => { await updateVendor(v.id, { active: !v.active }); await load() }} />
@@ -147,11 +173,17 @@ export default function VendorsPage() {
                     </Link>
                   </div>
                 </div>
+                {selectedVendor.imageUrl && (
+                  <div className="mb-2">
+                    <img src={selectedVendor.imageUrl} alt={selectedVendor.name} className="w-24 h-24 object-contain rounded border border-border" />
+                  </div>
+                )}
                 <p className="text-muted-foreground">Contact: {selectedVendor.contactName} · {selectedVendor.mobile}</p>
                 {selectedVendor.email && <p className="text-muted-foreground">Email: {selectedVendor.email}</p>}
                 {selectedVendor.gstin && <p className="text-muted-foreground">GSTIN: {selectedVendor.gstin}</p>}
                 <p className="text-muted-foreground">Terms: {selectedVendor.paymentTerms}</p>
                 {selectedVendor.address && <p className="text-muted-foreground">{selectedVendor.address}</p>}
+                {selectedVendor.remark && <p className="text-muted-foreground italic text-xs mt-1">{selectedVendor.remark}</p>}
               </div>
             </div>
 

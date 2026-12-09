@@ -36,15 +36,11 @@ export interface Brand {
   active: boolean
   createdAt: string
   createdBy?: string
-  // Extended fields
-  distributorName?: string
-  contactPerson?: string
-  contactEmail?: string
-  contactMobile?: string
+  updatedAt?: string
+  updatedBy?: string
   website?: string
   description?: string
   internalRemarks?: string
-  onboardingDate?: string
 }
 
 export interface Category {
@@ -73,10 +69,10 @@ export interface Product {
   category: string
   description?: string
   imageUrl?: string
-  hsnCode: string
-  gstRate: number
   active: boolean
   createdAt: string
+  updatedAt?: string
+  updatedBy?: string
 }
 
 export type PackagingType = 'jar' | 'pouch' | 'bottle' | 'box' | 'sachet' | 'tub'
@@ -111,6 +107,10 @@ export interface Vendor {
   paymentTerms: string
   active: boolean
   createdAt: string
+  updatedAt?: string
+  updatedBy?: string
+  imageUrl?: string
+  remark?: string
 }
 
 export interface VendorPriceRule {
@@ -650,8 +650,9 @@ export interface CatalogLink {
   token: string
   title: string
   brandIds: string[]
-  productIds: string[]  // empty = all products in selected brands
-  expiresAt: string     // ISO timestamp, 24h from creation
+  categoryIds: string[]  // empty = all categories
+  productIds: string[]   // empty = all products in selected brands/categories
+  expiresAt: string      // ISO timestamp, 24h from creation
   createdBy: string
   createdAt: string
   viewCount: number

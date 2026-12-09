@@ -11,7 +11,6 @@ import type { Brand, Product, Variant, Category } from '@/lib/types'
 import type { User } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -212,64 +211,91 @@ export default function VariantsPage() {
 
         {/* Row 2: Brand, Product, Category, Status */}
         <div className="flex items-center gap-2 flex-wrap">
-          <Select value={brandFilter} onValueChange={v => { if (v) { setBrandFilter(v); setProductFilter('all') } }}>
-            <SelectTrigger className="w-36"><SelectValue placeholder="All brands" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All brands</SelectItem>
-              {brands.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={productFilter} onValueChange={v => { if (v) setProductFilter(v) }}>
-            <SelectTrigger className="w-44"><SelectValue placeholder="All products" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All products</SelectItem>
-              {filteredProducts.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={categoryFilter} onValueChange={v => { if (v) setCategoryFilter(v) }}>
-            <SelectTrigger className="w-40"><SelectValue placeholder="All categories" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
-              {categories.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={statusFilter} onValueChange={v => { if (v) setStatusFilter(v as 'all' | 'active' | 'inactive') }}>
-            <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">Brand</span>
+            <Select value={brandFilter} onValueChange={v => { if (v) { setBrandFilter(v); setProductFilter('all') } }}>
+              <SelectTrigger className="w-36"><SelectValue placeholder="All brands" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All brands</SelectItem>
+                {brands.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">Product</span>
+            <Select value={productFilter} onValueChange={v => { if (v) setProductFilter(v) }}>
+              <SelectTrigger className="w-44"><SelectValue placeholder="All products" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All products</SelectItem>
+                {filteredProducts.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">Category</span>
+            <Select value={categoryFilter} onValueChange={v => { if (v) setCategoryFilter(v) }}>
+              <SelectTrigger className="w-40"><SelectValue placeholder="All categories" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All categories</SelectItem>
+                {categories.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">Status</span>
+            <Select value={statusFilter} onValueChange={v => { if (v) setStatusFilter(v as 'all' | 'active' | 'inactive') }}>
+              <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {/* Row 3: Flavour multi, Pack Size multi, Price Range, Updated On */}
         <div className="flex items-center gap-2 flex-wrap">
-          <MultiSelectFilter label="Flavour" options={uniqueFlavours} selected={flavourFilter} onChange={setFlavourFilter} />
-          <MultiSelectFilter label="Pack Size" options={uniquePackSizes} selected={packSizeFilter} onChange={setPackSizeFilter} />
-
-          <div className="flex items-center gap-1">
-            <Input type="number" placeholder="Min MRP" value={mrpMin} onChange={e => setMrpMin(e.target.value)} className="w-24 h-9 text-sm" />
-            <span className="text-muted-foreground text-sm">–</span>
-            <Input type="number" placeholder="Max MRP" value={mrpMax} onChange={e => setMrpMax(e.target.value)} className="w-24 h-9 text-sm" />
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">Flavour</span>
+            <MultiSelectFilter label="Flavour" options={uniqueFlavours} selected={flavourFilter} onChange={setFlavourFilter} />
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">Pack Size</span>
+            <MultiSelectFilter label="Pack Size" options={uniquePackSizes} selected={packSizeFilter} onChange={setPackSizeFilter} />
           </div>
 
-          <div className="flex items-center gap-1">
-            <Input type="date" value={updatedFrom} onChange={e => setUpdatedFrom(e.target.value)} className="w-36 h-9 text-sm" title="Updated from" />
-            <span className="text-muted-foreground text-sm">–</span>
-            <Input type="date" value={updatedTo} onChange={e => setUpdatedTo(e.target.value)} className="w-36 h-9 text-sm" title="Updated to" />
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">MRP Range</span>
+            <div className="flex items-center gap-1">
+              <Input type="number" placeholder="Min" value={mrpMin} onChange={e => setMrpMin(e.target.value)} className="w-24 h-9 text-sm" />
+              <span className="text-muted-foreground text-sm">–</span>
+              <Input type="number" placeholder="Max" value={mrpMax} onChange={e => setMrpMax(e.target.value)} className="w-24 h-9 text-sm" />
+            </div>
           </div>
 
-          <Select value={updatedByFilter} onValueChange={v => { if (v) setUpdatedByFilter(v) }}>
-            <SelectTrigger className="w-36"><SelectValue placeholder="Updated by" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All users</SelectItem>
-              {users.map(u => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">Updated On</span>
+            <div className="flex items-center gap-1">
+              <Input type="date" value={updatedFrom} onChange={e => setUpdatedFrom(e.target.value)} className="w-36 h-9 text-sm" />
+              <span className="text-muted-foreground text-sm">–</span>
+              <Input type="date" value={updatedTo} onChange={e => setUpdatedTo(e.target.value)} className="w-36 h-9 text-sm" />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground px-0.5">Updated By</span>
+            <Select value={updatedByFilter} onValueChange={v => { if (v) setUpdatedByFilter(v) }}>
+              <SelectTrigger className="w-36"><SelectValue placeholder="All users" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All users</SelectItem>
+                {users.map(u => <SelectItem key={u.id} value={u.id}>{u.name.split(' ')[0]}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
 
           {activeFilterCount > 0 && (
-            <button onClick={resetFilters} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">
+            <button onClick={resetFilters} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 self-end mb-1">
               Clear all ({activeFilterCount})
             </button>
           )}
@@ -293,7 +319,6 @@ export default function VariantsPage() {
                 <th className="text-right px-4 py-3 font-medium text-muted-foreground">Carton Size</th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated On</th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated By</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
                 <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
                 <th className="px-4 py-3 w-24 font-medium text-muted-foreground">Action</th>
               </tr>
@@ -301,7 +326,7 @@ export default function VariantsPage() {
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="text-center text-muted-foreground px-4 py-12">
+                  <td colSpan={10} className="text-center text-muted-foreground px-4 py-12">
                     No variants match your filters.
                   </td>
                 </tr>
@@ -321,12 +346,7 @@ export default function VariantsPage() {
                     <td className="px-4 py-3 text-right">{inrFmt.format(v.mrp)}</td>
                     <td className="px-4 py-3 text-right">{v.unitsPerCarton}</td>
                     <td className="px-4 py-3 text-muted-foreground text-xs">{fmtDate(v.updatedAt)}</td>
-                    <td className="px-4 py-3 text-muted-foreground text-xs">{v.updatedBy ? (userMap[v.updatedBy] ?? v.updatedBy) : '—'}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant={v.active ? 'default' : 'secondary'} className="text-xs">
-                        {v.active ? 'Active' : 'Inactive'}
-                      </Badge>
-                    </td>
+                    <td className="px-4 py-3 text-muted-foreground text-xs">{v.updatedBy ? ((userMap[v.updatedBy] ?? v.updatedBy).split(' ')[0]) : '—'}</td>
                     <td className="px-4 py-3">
                       <Switch checked={v.active} onCheckedChange={async () => { await updateVariant(v.id, { active: !v.active }); await load() }} />
                     </td>

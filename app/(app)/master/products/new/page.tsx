@@ -1,26 +1,29 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
 import { createProduct } from '@/lib/services/products'
 import { getCategories } from '@/lib/services/categories'
+import { useAuth } from '@/lib/auth-context'
 import type { Brand, Category } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ChevronRight } from 'lucide-react'
-
-const GST_RATES = [5, 12, 18, 28]
+import { ChevronRight, Upload, X } from 'lucide-react'
 
 export default function NewProductPage() {
   const router = useRouter()
+  const { user } = useAuth()
+  const fileRef = useRef<HTMLInputElement>(null)
   const [brands, setBrands] = useState<Brand[]>([])
   const [categories, setCategories] = useState<Category[]>([])
-  const [form, setForm] = useState({ brandId: '', name: '', category: '', description: '', hsnCode: '', gstRate: 18 })
+  const [form, setForm] = useState({ brandId: '', name: '', category: '', description: '' })
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string>('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -28,12 +31,22 @@ export default function NewProductPage() {
     Promise.all([getBrands(), getCategories()]).then(([b, c]) => { setBrands(b); setCategories(c) })
   }, [])
 
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!['image/png', 'image/jpeg'].includes(file.type)) { setError('Only PNG or JPG files are allowed.'); return }
+    setImageFile(file)
+    const reader = new FileReader()
+    reader.onload = ev => setImagePreview(ev.target?.result as string)
+    reader.readAsDataURL(file)
+    setError('')
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!form.brandId) { setError('Select a brand.'); return }
     if (!form.name.trim()) { setError('Product name is required.'); return }
     if (!form.category) { setError('Select a category.'); return }
-    if (!form.hsnCode.trim()) { setError('HSN code is required.'); return }
     setError('')
     setSaving(true)
     try {
@@ -42,8 +55,8 @@ export default function NewProductPage() {
         name: form.name.trim(),
         category: form.category,
         description: form.description || undefined,
-        hsnCode: form.hsnCode.trim(),
-        gstRate: form.gstRate,
+        imageUrl: imagePreview || undefined,
+        createdBy: user?.id,
       })
       router.push('/master/products')
     } catch (err: unknown) {
@@ -101,19 +114,33 @@ export default function NewProductPage() {
           />
         </div>
 
-        <div className="space-y-1.5">
-          <Label>HSN Code <span className="text-destructive">*</span></Label>
-          <Input placeholder="e.g. 21069099" value={form.hsnCode} onChange={e => setForm(f => ({ ...f, hsnCode: e.target.value }))} disabled={saving} />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label>GST Rate <span className="text-destructive">*</span></Label>
-          <Select value={String(form.gstRate)} onValueChange={v => setForm(f => ({ ...f, gstRate: Number(v) }))}>
-            <SelectTrigger>
-              <SelectValue>{(val: string) => val ? `${val}%` : '18%'}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>{GST_RATES.map(r => <SelectItem key={r} value={String(r)}>{r}%</SelectItem>)}</SelectContent>
-          </Select>
+        <div className="md:col-span-2 space-y-1.5">
+          <Label>Product image</Label>
+          {imagePreview ? (
+            <div className="flex items-center gap-3">
+              <div className="w-20 h-20 rounded border border-border overflow-hidden bg-muted flex items-center justify-center">
+                <img src={imagePreview} alt="Product" className="w-full h-full object-contain" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">{imageFile?.name}</p>
+                <button type="button" onClick={() => { setImageFile(null); setImagePreview(''); if (fileRef.current) fileRef.current.value = '' }} className="inline-flex items-center gap-1 text-xs text-destructive hover:underline">
+                  <X className="w-3 h-3" /> Remove
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden" onChange={handleImageChange} />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
+              >
+                <Upload className="w-4 h-4" /> Upload PNG or JPG
+              </button>
+              <p className="text-xs text-muted-foreground mt-1">Optional — PNG or JPG only</p>
+            </div>
+          )}
         </div>
 
         <div className="md:col-span-2 space-y-1.5">

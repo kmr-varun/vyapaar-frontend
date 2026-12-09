@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
 import { getProducts } from '@/lib/services/products'
+import { getCategories } from '@/lib/services/categories'
 import { createCatalogLink } from '@/lib/services/catalog-links'
-import type { Brand, Product } from '@/lib/types'
+import type { Brand, Product, Category } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -28,9 +29,11 @@ export default function NewCatalogLinkPage() {
   const [step, setStep] = useState<Step>(1)
   const [brands, setBrands] = useState<Brand[]>([])
   const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
 
   const [selectedBrandIds, setSelectedBrandIds] = useState<string[]>([])
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([])
   const [title, setTitle] = useState('')
 
@@ -39,9 +42,10 @@ export default function NewCatalogLinkPage() {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    Promise.all([getBrands(), getProducts()]).then(([bs, ps]) => {
+    Promise.all([getBrands(), getProducts(), getCategories()]).then(([bs, ps, cs]) => {
       setBrands(bs)
       setProducts(ps)
+      setCategories(cs)
       setLoading(false)
     })
   }, [])
@@ -82,6 +86,7 @@ export default function NewCatalogLinkPage() {
       const link = await createCatalogLink({
         title: title.trim(),
         brandIds: selectedBrandIds,
+        categoryIds: selectedCategoryIds,
         productIds: selectedProductIds,
         createdBy: 'u2',
       })
@@ -136,7 +141,7 @@ export default function NewCatalogLinkPage() {
                 {step > s ? <Check className="w-3.5 h-3.5" /> : s}
               </div>
               <span className={`text-sm ${step === s ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>
-                {s === 1 ? 'Select Brands & Products' : 'Title & Generate'}
+                {s === 1 ? 'Select Brands, Categories & Products' : 'Title & Generate'}
               </span>
               {s < 2 && <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
             </div>
@@ -185,6 +190,39 @@ export default function NewCatalogLinkPage() {
               )
             })}
           </div>
+
+          {/* Category filter */}
+          {categories.length > 0 && (
+            <div className="space-y-3">
+              <div>
+                <h2 className="text-base font-semibold">Filter by Product Category</h2>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Optionally filter products by category. Leave all unselected to include all categories.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {categories.map(cat => {
+                  const isSelected = selectedCategoryIds.includes(cat.id)
+                  return (
+                    <button
+                      key={cat.id}
+                      onClick={() => setSelectedCategoryIds(prev =>
+                        prev.includes(cat.id) ? prev.filter(x => x !== cat.id) : [...prev, cat.id]
+                      )}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border transition-colors ${
+                        isSelected
+                          ? 'bg-primary/10 border-primary text-primary'
+                          : 'border-border text-muted-foreground hover:border-primary/40'
+                      }`}
+                    >
+                      {isSelected && <Check className="w-3 h-3" />}
+                      {cat.name}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Product selection within selected brands */}
           {selectedBrandIds.length > 0 && (
@@ -270,12 +308,21 @@ export default function NewCatalogLinkPage() {
                 return <Badge key={id} variant="secondary">{brand?.name}</Badge>
               })}
             </div>
+            {selectedCategoryIds.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                <span className="text-xs text-muted-foreground self-center">Categories:</span>
+                {selectedCategoryIds.map(id => {
+                  const cat = categories.find(c => c.id === id)
+                  return <Badge key={id} variant="outline" className="text-xs">{cat?.name}</Badge>
+                })}
+              </div>
+            )}
             {selectedProductIds.length > 0 && (
               <p className="text-xs text-muted-foreground">
                 {selectedProductIds.length} specific product{selectedProductIds.length !== 1 ? 's' : ''} selected
               </p>
             )}
-            {selectedProductIds.length === 0 && (
+            {selectedProductIds.length === 0 && selectedCategoryIds.length === 0 && (
               <p className="text-xs text-muted-foreground">All products in selected brands</p>
             )}
           </div>

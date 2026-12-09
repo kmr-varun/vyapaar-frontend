@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createBrand } from '@/lib/services/brands'
@@ -9,23 +9,20 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Upload, X } from 'lucide-react'
 
 export default function NewBrandPage() {
   const router = useRouter()
   const { user } = useAuth()
+  const fileRef = useRef<HTMLInputElement>(null)
   const [form, setForm] = useState({
     name: '',
-    logoUrl: '',
-    distributorName: '',
-    contactPerson: '',
-    contactMobile: '',
-    contactEmail: '',
     website: '',
-    onboardingDate: '',
     description: '',
     internalRemarks: '',
   })
+  const [logoFile, setLogoFile] = useState<File | null>(null)
+  const [logoPreview, setLogoPreview] = useState<string>('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -34,25 +31,36 @@ export default function NewBrandPage() {
       setForm(f => ({ ...f, [field]: e.target.value }))
   }
 
+  function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!['image/png', 'image/jpeg'].includes(file.type)) {
+      setError('Only PNG or JPG files are allowed.')
+      return
+    }
+    setLogoFile(file)
+    const reader = new FileReader()
+    reader.onload = ev => setLogoPreview(ev.target?.result as string)
+    reader.readAsDataURL(file)
+    setError('')
+  }
+
+  function removeLogo() {
+    setLogoFile(null)
+    setLogoPreview('')
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!form.name.trim()) { setError('Brand name is required.'); return }
-    if (!form.distributorName.trim()) { setError('Distributor name is required.'); return }
-    if (!form.contactPerson.trim()) { setError('Contact person is required.'); return }
-    if (!form.contactMobile.trim()) { setError('Contact number is required.'); return }
-    if (!form.onboardingDate) { setError('Onboarding date is required.'); return }
     setError('')
     setSaving(true)
     try {
       await createBrand({
         name: form.name.trim(),
-        logoUrl: form.logoUrl.trim() || undefined,
-        distributorName: form.distributorName.trim(),
-        contactPerson: form.contactPerson.trim(),
-        contactMobile: form.contactMobile.trim(),
-        contactEmail: form.contactEmail.trim() || undefined,
+        logoUrl: logoPreview || undefined,
         website: form.website.trim() || undefined,
-        onboardingDate: form.onboardingDate,
         description: form.description.trim() || undefined,
         internalRemarks: form.internalRemarks.trim() || undefined,
       }, user?.id)
@@ -83,37 +91,41 @@ export default function NewBrandPage() {
         </div>
 
         <div className="md:col-span-2 space-y-1.5">
-          <Label htmlFor="logoUrl">Brand logo URL</Label>
-          <Input id="logoUrl" type="url" placeholder="https://…/logo.png" value={form.logoUrl} onChange={set('logoUrl')} disabled={saving} />
-          <p className="text-xs text-muted-foreground">Paste a direct image URL (PNG, JPG, SVG)</p>
+          <Label>Brand logo</Label>
+          {logoPreview ? (
+            <div className="flex items-center gap-3">
+              <div className="w-16 h-16 rounded border border-border overflow-hidden bg-muted flex items-center justify-center">
+                <img src={logoPreview} alt="Logo preview" className="w-full h-full object-contain" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">{logoFile?.name}</p>
+                <button type="button" onClick={removeLogo} className="inline-flex items-center gap-1 text-xs text-destructive hover:underline">
+                  <X className="w-3 h-3" /> Remove
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg"
+                className="hidden"
+                onChange={handleLogoChange}
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
+              >
+                <Upload className="w-4 h-4" /> Upload PNG or JPG
+              </button>
+              <p className="text-xs text-muted-foreground mt-1">Optional — PNG or JPG only</p>
+            </div>
+          )}
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="distributorName">Distributor name <span className="text-destructive">*</span></Label>
-          <Input id="distributorName" placeholder="e.g. Nutritech Distributors" value={form.distributorName} onChange={set('distributorName')} disabled={saving} />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="onboardingDate">Onboarding date <span className="text-destructive">*</span></Label>
-          <Input id="onboardingDate" type="date" value={form.onboardingDate} onChange={set('onboardingDate')} disabled={saving} />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="contactPerson">Contact person <span className="text-destructive">*</span></Label>
-          <Input id="contactPerson" placeholder="e.g. Kapil Narayan" value={form.contactPerson} onChange={set('contactPerson')} disabled={saving} />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="contactMobile">Contact number <span className="text-destructive">*</span></Label>
-          <Input id="contactMobile" type="tel" placeholder="e.g. 9900112233" value={form.contactMobile} onChange={set('contactMobile')} disabled={saving} />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="contactEmail">Contact email</Label>
-          <Input id="contactEmail" type="email" placeholder="e.g. kapil@nutritech.in" value={form.contactEmail} onChange={set('contactEmail')} disabled={saving} />
-        </div>
-
-        <div className="space-y-1.5">
+        <div className="md:col-span-2 space-y-1.5">
           <Label htmlFor="website">Brand website</Label>
           <Input id="website" type="url" placeholder="e.g. https://www.example.com" value={form.website} onChange={set('website')} disabled={saving} />
         </div>

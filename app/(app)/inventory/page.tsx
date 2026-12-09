@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Boxes, AlertTriangle, Download, Search, CalendarClock, Package } from 'lucide-react'
+import { Boxes, AlertTriangle, Download, Search, CalendarClock, Package, Eye } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { format, differenceInDays } from 'date-fns'
 
@@ -178,21 +178,22 @@ export default function StockViewPage() {
             <thead className="bg-muted/40">
               <tr>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground">SKU Code</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Variant</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Product</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Brand</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground">SKU Name</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Expiry</th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground">Location</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">Sealed Cartons</th>
+                <th className="text-right px-4 py-3 font-medium text-muted-foreground">
+                  <div>Sealed Cartons</div>
+                </th>
                 <th className="text-right px-4 py-3 font-medium text-muted-foreground">Loose Packs</th>
                 <th className="text-right px-4 py-3 font-medium text-muted-foreground">Reserved</th>
                 <th className="text-right px-4 py-3 font-medium text-muted-foreground">Available</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Nearest Expiry</th>
+                <th className="px-4 py-3 w-16 font-medium text-muted-foreground"></th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="text-center px-4 py-12 text-muted-foreground">No stock records found</td>
+                  <td colSpan={9} className="text-center px-4 py-12 text-muted-foreground">No stock records found</td>
                 </tr>
               ) : filtered.map((s, i) => {
                 const expirySoon = s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 90
@@ -204,15 +205,29 @@ export default function StockViewPage() {
                     className={cn('border-t border-border hover:bg-muted/20', outOfStock ? 'bg-destructive/5' : lowStock ? 'bg-amber-500/5' : '')}
                   >
                     <td className="px-4 py-3 font-mono text-xs">{s.skuCode}</td>
-                    <td className="px-4 py-3">{s.variantLabel}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{s.productName}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{s.brandName}</td>
+                    <td className="px-4 py-3">
+                      <div>
+                        <p className="text-sm font-medium">{s.variantLabel}</p>
+                        <p className="text-xs text-muted-foreground">{s.productName} · {s.brandName}</p>
+                      </div>
+                    </td>
+                    <td className={cn('px-4 py-3', expirySoon ? 'text-amber-500' : 'text-muted-foreground')}>
+                      <div className="flex items-center gap-1">
+                        {s.nearestExpiry ? fmtDate(s.nearestExpiry) : '—'}
+                        {expirySoon && <AlertTriangle className="w-3 h-3 shrink-0" />}
+                      </div>
+                    </td>
                     <td className="px-4 py-3">
                       {s.unitName && unitFilter === 'all' && <p className="text-[10px] text-muted-foreground">{s.unitName}</p>}
                       <p className="text-xs font-medium">{s.binName || s.binCode}</p>
                       {s.binName && <p className="font-mono text-[10px] text-muted-foreground">{s.binCode}</p>}
                     </td>
-                    <td className="px-4 py-3 text-right">{s.sealedCartons}</td>
+                    <td className="px-4 py-3 text-right">
+                      <div>
+                        <p>{s.sealedCartons}</p>
+                        {s.unitsPerCarton && <p className="text-[10px] text-muted-foreground">{s.unitsPerCarton} pcs/ctn</p>}
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-right">{s.loosePacks}</td>
                     <td className="px-4 py-3 text-right text-muted-foreground">{s.reservedPacks}</td>
                     <td className="px-4 py-3 text-right">
@@ -222,9 +237,14 @@ export default function StockViewPage() {
                       {outOfStock && <Badge variant="destructive" className="ml-1.5 text-[9px] h-4 px-1">Out</Badge>}
                       {lowStock && <Badge className="ml-1.5 text-[9px] h-4 px-1 bg-amber-500/20 text-amber-600 border-amber-500/30">Low</Badge>}
                     </td>
-                    <td className={cn('px-4 py-3', expirySoon ? 'text-amber-500' : 'text-muted-foreground')}>
-                      {s.nearestExpiry ? fmtDate(s.nearestExpiry) : '—'}
-                      {expirySoon && <AlertTriangle className="inline w-3 h-3 ml-1" />}
+                    <td className="px-4 py-3">
+                      <button
+                        className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                        title="View SKU details"
+                        onClick={() => alert(`SKU: ${s.skuCode}\n${s.variantLabel}\nProduct: ${s.productName}\nBrand: ${s.brandName}\nLocation: ${s.binName ?? s.binCode}\nSealed: ${s.sealedCartons} ctn\nLoose: ${s.loosePacks}\nReserved: ${s.reservedPacks}\nAvailable: ${s.availablePacks}`)}
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
                     </td>
                   </tr>
                 )

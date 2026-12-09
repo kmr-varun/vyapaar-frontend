@@ -17,29 +17,25 @@ export async function getBrand(id: string): Promise<Brand> {
 export type CreateBrandData = {
   name: string
   logoUrl?: string
-  distributorName?: string
-  contactPerson?: string
-  contactEmail?: string
-  contactMobile?: string
   website?: string
   description?: string
   internalRemarks?: string
-  onboardingDate?: string
 }
 
 export async function createBrand(data: CreateBrandData, createdBy?: string): Promise<Brand> {
   await delay(400)
   const slug = data.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-  const brand: Brand = { id: generateId(), slug, active: true, createdAt: nowISO(), createdBy, ...data }
+  const now = nowISO()
+  const brand: Brand = { id: generateId(), slug, active: true, createdAt: now, createdBy, updatedAt: now, updatedBy: createdBy, ...data }
   mockBrands.push(brand)
   return brand
 }
 
-export async function updateBrand(id: string, data: Partial<Omit<Brand, 'id' | 'slug' | 'createdAt'>>): Promise<Brand> {
+export async function updateBrand(id: string, data: Partial<Omit<Brand, 'id' | 'slug' | 'createdAt'>>, updatedBy?: string): Promise<Brand> {
   await delay(300)
   const idx = mockBrands.findIndex(b => b.id === id)
   if (idx === -1) throw new Error('Brand not found.')
-  mockBrands[idx] = { ...mockBrands[idx], ...data }
+  mockBrands[idx] = { ...mockBrands[idx], ...data, updatedAt: nowISO(), updatedBy: updatedBy ?? mockBrands[idx].updatedBy }
   return mockBrands[idx]
 }
 
