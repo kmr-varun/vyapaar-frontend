@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
-import { getProduct, updateProduct } from '@/lib/services/products'
+import { getProduct, updateProduct, deleteProduct } from '@/lib/services/products'
 import { getCategories } from '@/lib/services/categories'
 import { useAuth } from '@/lib/auth-context'
 import type { Brand, Category } from '@/lib/types'
@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ChevronRight, Upload, X } from 'lucide-react'
+import { ChevronRight, Upload, X, Trash2 } from 'lucide-react'
 
 export default function EditProductPage() {
   const router = useRouter()
@@ -166,9 +166,27 @@ export default function EditProductPage() {
 
         {error && <p className="md:col-span-2 text-sm text-destructive">{error}</p>}
 
-        <div className="md:col-span-2 flex gap-3 pt-2">
-          <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>
-          <Link href="/master/products"><Button type="button" variant="outline">Cancel</Button></Link>
+        <div className="md:col-span-2 flex items-center justify-between pt-2">
+          <div className="flex gap-3">
+            <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>
+            <Link href="/master/products"><Button type="button" variant="outline">Cancel</Button></Link>
+          </div>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={saving}
+            onClick={async () => {
+              if (!confirm('Delete this product? This cannot be undone.')) return
+              try {
+                await deleteProduct(id)
+                router.push('/master/products')
+              } catch (err: unknown) {
+                setError(err instanceof Error ? err.message : 'Failed to delete.')
+              }
+            }}
+          >
+            <Trash2 className="w-4 h-4 mr-1.5" /> Delete
+          </Button>
         </div>
       </form>
     </div>

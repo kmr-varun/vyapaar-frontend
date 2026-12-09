@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ChevronRight, Sparkles } from 'lucide-react'
+import { ChevronRight, Sparkles, Upload, X } from 'lucide-react'
 
 const PACK_UNITS: Variant['packUnit'][] = ['kg', 'lb', 'g', 'mg', 'ml', 'L', 'pcs']
 
@@ -47,6 +47,8 @@ export default function NewVariantPage() {
   const [products, setProducts] = useState<Product[]>([])
   const [flavours, setFlavours] = useState<Flavour[]>([])
   const [brandFilter, setBrandFilter] = useState('')
+  const imageFileRef = useRef<HTMLInputElement>(null)
+  const [imagePreview, setImagePreview] = useState<string>('')
   const [skuManuallyEdited, setSkuManuallyEdited] = useState(false)
   const [form, setForm] = useState({
     productId: '',
@@ -58,7 +60,6 @@ export default function NewVariantPage() {
     skuCode: '',
     skuName: '',
     description: '',
-    imageUrl: '',
     active: true,
     unitsPerCarton: '',
   })
@@ -117,7 +118,7 @@ export default function NewVariantPage() {
         packagingType: form.packagingType || undefined,
         skuName: form.skuName || undefined,
         description: form.description.trim() || undefined,
-        imageUrl: form.imageUrl.trim() || undefined,
+        imageUrl: imagePreview || undefined,
         mrp,
         skuCode: form.skuCode.trim() || fallbackSku,
         unitsPerCarton: upc,
@@ -279,9 +280,42 @@ export default function NewVariantPage() {
         </div>
 
         <div className="md:col-span-2 space-y-1.5">
-          <Label>SKU Image URL</Label>
-          <Input type="url" placeholder="https://…/image.jpg" value={form.imageUrl} onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))} disabled={saving} />
-          <p className="text-xs text-muted-foreground">Optional — paste a direct image URL</p>
+          <Label>SKU Image <span className="text-muted-foreground text-xs font-normal">(optional)</span></Label>
+          {imagePreview ? (
+            <div className="flex items-center gap-3">
+              <div className="w-20 h-20 rounded border border-border overflow-hidden bg-muted flex items-center justify-center">
+                <img src={imagePreview} alt="SKU" className="w-full h-full object-contain" />
+              </div>
+              <button type="button" onClick={() => { setImagePreview(''); if (imageFileRef.current) imageFileRef.current.value = '' }} className="inline-flex items-center gap-1 text-xs text-destructive hover:underline">
+                <X className="w-3 h-3" /> Remove
+              </button>
+            </div>
+          ) : (
+            <div>
+              <input
+                ref={imageFileRef}
+                type="file"
+                accept="image/png,image/jpeg"
+                className="hidden"
+                onChange={e => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  if (!['image/png', 'image/jpeg'].includes(file.type)) { setError('Only PNG or JPG files are allowed.'); return }
+                  const reader = new FileReader()
+                  reader.onload = ev => setImagePreview(ev.target?.result as string)
+                  reader.readAsDataURL(file)
+                  setError('')
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => imageFileRef.current?.click()}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
+              >
+                <Upload className="w-4 h-4" /> Upload PNG or JPG
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="md:col-span-2 flex items-center gap-3">
