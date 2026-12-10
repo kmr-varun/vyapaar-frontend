@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
-import { getOrders, logCall } from '@/lib/services/orders'
+import { getOrders } from '@/lib/services/orders'
 import { getClients } from '@/lib/services/clients'
 import { getVariants } from '@/lib/services/variants'
 import { getProducts } from '@/lib/services/products'
@@ -11,56 +12,136 @@ import type { Order, Client, Variant, Product, OrderStatus } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Phone, ChevronRight, AlertCircle, Clock, Package } from 'lucide-react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
+  Plus,
+  Phone,
+  AlertCircle,
+  Clock,
+  Package,
+  Search,
+  MoreHorizontal,
+  Eye,
+  X,
+} from 'lucide-react'
 import { format, formatDistanceToNow, isPast } from 'date-fns'
 
-const inr = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n)
-
-function timeAgo(iso: string) {
-  return formatDistanceToNow(new Date(iso), { addSuffix: true })
-}
+const inr = (n: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n)
 
 function hoursOld(iso: string) {
   return (Date.now() - new Date(iso).getTime()) / 3600000
 }
 
-function slaColor(order: Order): string {
+function SLABadge({ order }: { order: Order }) {
+  const breached = isPast(new Date(order.slaDeadline))
   const h = hoursOld(order.createdAt)
-  if (isPast(new Date(order.slaDeadline))) return 'bg-red-950/40'
-  if (h > 20) return 'bg-amber-950/40'
-  return ''
+
+  if (breached) {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-red-600 bg-red-500/10 border border-red-500/20 rounded-full px-2 py-0.5 whitespace-nowrap">
+        <AlertCircle className="w-3 h-3" />
+        SLA Breached
+      </span>
+    )
+  }
+  if (h > 20) {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 bg-amber-500/10 border border-amber-500/20 rounded-full px-2 py-0.5 whitespace-nowrap">
+        <Clock className="w-3 h-3" />
+        {formatDistanceToNow(new Date(order.slaDeadline), { addSuffix: false })} left
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap">
+      <Clock className="w-3 h-3" />
+      {formatDistanceToNow(new Date(order.slaDeadline), { addSuffix: false })} left
+    </span>
+  )
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  'new': 'bg-muted text-muted-foreground',
-  'confirmed': 'bg-blue-500/20 text-blue-400',
-  'changes-requested': 'bg-orange-500/20 text-orange-400',
-  'estimate-sent': 'bg-purple-500/20 text-purple-400',
-  'payment-pending': 'bg-yellow-500/20 text-yellow-400',
-  'payment-verified': 'bg-emerald-500/20 text-emerald-400',
-  'in-warehouse': 'bg-cyan-500/20 text-cyan-400',
-  'picking': 'bg-blue-500/20 text-blue-400',
-  'partially-packed': 'bg-orange-500/20 text-orange-400',
-  'packed': 'bg-teal-500/20 text-teal-400',
-  'ready-for-dispatch': 'bg-indigo-500/20 text-indigo-400',
-  'dispatched': 'bg-violet-500/20 text-violet-400',
-  'out-for-delivery': 'bg-sky-500/20 text-sky-400',
-  'delivered': 'bg-green-500/20 text-green-400',
-  'failed-delivery': 'bg-red-500/20 text-red-400',
-  'on-hold': 'bg-amber-500/20 text-amber-400',
-  'cancelled': 'bg-red-500/20 text-red-400',
-  'closed': 'bg-muted text-muted-foreground',
+const STATUS_VARIANTS: Record<string, { label: string; className: string }> = {
+  new: { label: 'New', className: 'bg-muted text-muted-foreground' },
+  confirmed: { label: 'Confirmed', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
+  'changes-requested': { label: 'Changes Requested', className: 'bg-orange-500/10 text-orange-600 border-orange-500/20' },
+  'estimate-sent': { label: 'Estimate Sent', className: 'bg-purple-500/10 text-purple-600 border-purple-500/20' },
+  'payment-pending': { label: 'Payment Pending', className: 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20' },
+  'payment-verified': { label: 'Payment Verified', className: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' },
+  'in-warehouse': { label: 'In Warehouse', className: 'bg-cyan-500/10 text-cyan-600 border-cyan-500/20' },
+  picking: { label: 'Picking', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
+  'partially-packed': { label: 'Partly Packed', className: 'bg-orange-500/10 text-orange-600 border-orange-500/20' },
+  packed: { label: 'Packed', className: 'bg-teal-500/10 text-teal-600 border-teal-500/20' },
+  'ready-for-dispatch': { label: 'Ready to Dispatch', className: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20' },
+  dispatched: { label: 'Dispatched', className: 'bg-violet-500/10 text-violet-600 border-violet-500/20' },
+  'out-for-delivery': { label: 'Out for Delivery', className: 'bg-sky-500/10 text-sky-600 border-sky-500/20' },
+  delivered: { label: 'Delivered', className: 'bg-green-500/10 text-green-600 border-green-500/20' },
+  'failed-delivery': { label: 'Failed Delivery', className: 'bg-red-500/10 text-red-600 border-red-500/20' },
+  'on-hold': { label: 'On Hold', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
+  cancelled: { label: 'Cancelled', className: 'bg-muted text-muted-foreground' },
+  closed: { label: 'Closed', className: 'bg-muted text-muted-foreground' },
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const v = STATUS_VARIANTS[status]
+  if (!v) return <span className="text-xs capitalize">{status.replace(/-/g, ' ')}</span>
+  return (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${v.className}`}
+    >
+      {v.label}
+    </span>
+  )
+}
+
+function SourceBadge({ source }: { source: string }) {
+  return (
+    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground capitalize border border-border">
+      {source}
+    </span>
+  )
+}
+
+function SkeletonRow({ cols }: { cols: number }) {
+  return (
+    <TableRow>
+      {Array.from({ length: cols }).map((_, i) => (
+        <TableCell key={i}>
+          <div className="h-4 rounded bg-muted animate-pulse w-3/4" />
+        </TableCell>
+      ))}
+    </TableRow>
+  )
 }
 
 export default function OrdersPage() {
+  const router = useRouter()
   const { user } = useAuth()
   const [orders, setOrders] = useState<Order[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [variants, setVariants] = useState<Variant[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
+
+  // All orders filters
+  const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
 
   const load = useCallback(async () => {
@@ -78,171 +159,305 @@ export default function OrdersPage() {
     setLoading(false)
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+  }, [load])
 
   function clientName(clientId: string) {
     const c = clients.find(c => c.id === clientId)
-    return c ? `${c.businessName} (${c.contactName})` : clientId
+    return c ? c.businessName : clientId
   }
 
-  function variantLabel(variantId: string) {
-    const v = variants.find(v => v.id === variantId)
-    if (!v) return variantId
-    const p = products.find(p => p.id === v.productId)
-    return `${p?.name ?? ''} — ${v.flavour} ${v.packSize}${v.packUnit}`
+  function clientContact(clientId: string) {
+    const c = clients.find(c => c.id === clientId)
+    return c ? c.contactName : ''
   }
 
   const pendingOrders = orders
     .filter(o => o.status === 'new' || o.status === 'changes-requested')
     .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 
-  const filteredOrders = statusFilter === 'all'
-    ? orders
-    : orders.filter(o => o.status === statusFilter)
+  const filteredOrders = orders.filter(o => {
+    if (statusFilter !== 'all' && o.status !== statusFilter) return false
+    if (search) {
+      const q = search.toLowerCase()
+      const name = clientName(o.clientId).toLowerCase()
+      const num = o.number.toLowerCase()
+      if (!name.includes(q) && !num.includes(q)) return false
+    }
+    return true
+  })
 
-  if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" /></div>
+  const hasFilters = search || statusFilter !== 'all'
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-5">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Orders</h1>
-          <p className="text-sm text-muted-foreground">{pendingOrders.length} pending confirmation</p>
+          <h1 className="text-lg font-semibold">Orders</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {pendingOrders.length} pending confirmation · {orders.length} total
+          </p>
         </div>
-        <Link href="/orders/new">
-          <Button>
-            <Plus className="w-4 h-4 mr-2" /> Create Order
-          </Button>
-        </Link>
+        <Button size="sm" onClick={() => router.push('/orders/new')} className="shrink-0">
+          <Plus className="w-4 h-4" />
+          Create Order
+        </Button>
       </div>
 
       <Tabs defaultValue="pending">
         <TabsList>
           <TabsTrigger value="pending">
-            Pending Confirmation
+            Needs Action
             {pendingOrders.length > 0 && (
-              <Badge variant="destructive" className="ml-2 h-4 min-w-4 px-1 text-[10px]">{pendingOrders.length}</Badge>
+              <Badge
+                variant="destructive"
+                className="ml-1.5 h-4 min-w-4 px-1 text-[10px] rounded-sm"
+              >
+                {pendingOrders.length}
+              </Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="all">All Orders</TabsTrigger>
         </TabsList>
 
+        {/* ── Pending confirmation ── */}
         <TabsContent value="pending" className="mt-4">
-          {pendingOrders.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-              <Package className="w-10 h-10 mb-3 opacity-30" />
-              <p>No orders pending confirmation</p>
+          {!loading && pendingOrders.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-3 text-muted-foreground">
+              <Package className="w-10 h-10 opacity-25" />
+              <p className="text-sm">No orders pending confirmation</p>
             </div>
           ) : (
-            <div className="border border-border rounded-lg overflow-x-auto">
-              <table className="w-full text-sm min-w-[600px]">
-                <thead className="bg-muted/40">
-                  <tr>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Order</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Client</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Source</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Items</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Created</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Age</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">SLA</th>
-                    <th className="px-4 py-3" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {pendingOrders.map(order => (
-                    <tr key={order.id} className={`border-t border-border hover:bg-muted/20 ${slaColor(order)}`}>
-                      <td className="px-4 py-3 font-mono text-xs">
-                        <Link href={`/orders/${order.id}`} className="hover:underline">{order.number}</Link>
-                      </td>
-                      <td className="px-4 py-3 font-medium">{clientName(order.clientId)}</td>
-                      <td className="px-4 py-3">
-                        <Badge variant="outline" className="text-[10px] capitalize">{order.source}</Badge>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">{order.lines.length} item{order.lines.length !== 1 ? 's' : ''}</td>
-                      <td className="px-4 py-3 text-muted-foreground text-xs">{format(new Date(order.createdAt), 'dd MMM yyyy, HH:mm')}</td>
-                      <td className="px-4 py-3 text-xs">
-                        <span className={hoursOld(order.createdAt) > 24 ? 'text-red-400 font-medium' : hoursOld(order.createdAt) > 20 ? 'text-amber-400 font-medium' : 'text-muted-foreground'}>
-                          {timeAgo(order.createdAt)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        {isPast(new Date(order.slaDeadline)) ? (
-                          <span className="flex items-center gap-1 text-xs text-red-400"><AlertCircle className="w-3 h-3" /> Breached</span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="w-3 h-3" /> {formatDistanceToNow(new Date(order.slaDeadline), { addSuffix: true })}</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Link href={`/orders/${order.id}`}>
-                          <Button size="sm" variant="outline">
-                            <Phone className="w-3 h-3 mr-1.5" /> Log Call
-                          </Button>
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Card className="overflow-hidden p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="pl-4">Order</TableHead>
+                    <TableHead>Client</TableHead>
+                    <TableHead>Source</TableHead>
+                    <TableHead className="text-right">Items</TableHead>
+                    <TableHead>Placed</TableHead>
+                    <TableHead>SLA</TableHead>
+                    <TableHead className="pr-4 w-28" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    Array.from({ length: 4 }).map((_, i) => <SkeletonRow key={i} cols={7} />)
+                  ) : (
+                    pendingOrders.map(order => (
+                      <TableRow
+                        key={order.id}
+                        className="cursor-pointer"
+                        onClick={() => router.push(`/orders/${order.id}`)}
+                      >
+                        <TableCell className="pl-4">
+                          <span className="font-mono text-xs text-primary">{order.number}</span>
+                        </TableCell>
+                        <TableCell>
+                          <div className="font-medium text-sm">{clientName(order.clientId)}</div>
+                          {clientContact(order.clientId) && (
+                            <div className="text-[11px] text-muted-foreground mt-0.5">
+                              {clientContact(order.clientId)}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <SourceBadge source={order.source} />
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums text-sm text-muted-foreground">
+                          {order.lines.length}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                          {format(new Date(order.createdAt), 'dd MMM, HH:mm')}
+                        </TableCell>
+                        <TableCell>
+                          <SLABadge order={order} />
+                        </TableCell>
+                        <TableCell
+                          className="pr-4"
+                          onClick={e => e.stopPropagation()}
+                        >
+                          <Link href={`/orders/${order.id}`}>
+                            <Button size="sm" variant="outline" className="h-7 text-xs gap-1.5">
+                              <Phone className="w-3 h-3" />
+                              Log Call
+                            </Button>
+                          </Link>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </Card>
           )}
         </TabsContent>
 
-        <TabsContent value="all" className="mt-4">
-          <div className="flex items-center gap-3 mb-4">
-            <Select value={statusFilter} onValueChange={(v) => v && setStatusFilter(v)}>
-              <SelectTrigger className="w-52">
-                <SelectValue placeholder="Filter by status" />
+        {/* ── All orders ── */}
+        <TabsContent value="all" className="mt-4 space-y-4">
+          {/* Filter bar */}
+          <div className="flex items-center gap-2.5">
+            <div className="relative flex-1 max-w-xs">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+              <Input
+                placeholder="Order # or client…"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="pl-8 h-9 text-sm"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={v => v && setStatusFilter(v)}>
+              <SelectTrigger className="w-48 h-9 text-sm">
+                <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
-                {(['new','confirmed','estimate-sent','payment-verified','in-warehouse','picking','packed','ready-for-dispatch','dispatched','out-for-delivery','delivered','failed-delivery','on-hold','cancelled','closed'] as OrderStatus[]).map(s => (
-                  <SelectItem key={s} value={s} className="capitalize">{s.replace(/-/g, ' ')}</SelectItem>
+                {(
+                  [
+                    'new', 'confirmed', 'estimate-sent', 'payment-pending',
+                    'payment-verified', 'in-warehouse', 'picking', 'partially-packed',
+                    'packed', 'ready-for-dispatch', 'dispatched', 'out-for-delivery',
+                    'delivered', 'failed-delivery', 'on-hold', 'cancelled', 'closed',
+                  ] as OrderStatus[]
+                ).map(s => (
+                  <SelectItem key={s} value={s}>
+                    {STATUS_VARIANTS[s]?.label ?? s}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-sm text-muted-foreground">{filteredOrders.length} order{filteredOrders.length !== 1 ? 's' : ''}</span>
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground h-9 gap-1.5"
+                onClick={() => { setSearch(''); setStatusFilter('all') }}
+              >
+                <X className="w-3.5 h-3.5" />
+                Clear
+              </Button>
+            )}
+            <span className="ml-auto text-sm text-muted-foreground shrink-0">
+              {filteredOrders.length} {filteredOrders.length === 1 ? 'order' : 'orders'}
+            </span>
           </div>
-          <div className="border border-border rounded-lg overflow-x-auto">
-            <table className="w-full text-sm min-w-[600px]">
-              <thead className="bg-muted/40">
-                <tr>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Order</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Client</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Source</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Items</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Created</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody>
-                {filteredOrders.map(order => (
-                  <tr key={order.id} className="border-t border-border hover:bg-muted/20">
-                    <td className="px-4 py-3 font-mono text-xs">{order.number}</td>
-                    <td className="px-4 py-3 font-medium">{clientName(order.clientId)}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline" className="text-[10px] capitalize">{order.source}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">{order.lines.length}</td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium capitalize ${STATUS_COLORS[order.status] ?? ''}`}>
-                        {order.status.replace(/-/g, ' ')}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground text-xs">{format(new Date(order.createdAt), 'dd MMM yyyy')}</td>
-                    <td className="px-4 py-3">
-                      <Link href={`/orders/${order.id}`}>
-                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+
+          {/* Table */}
+          <Card className="overflow-hidden p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-4">Order</TableHead>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Source</TableHead>
+                  <TableHead className="text-right">Items</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Placed</TableHead>
+                  <TableHead className="pr-4 w-10" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  Array.from({ length: 6 }).map((_, i) => <SkeletonRow key={i} cols={7} />)
+                ) : filteredOrders.length === 0 ? (
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={7} className="py-16 text-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <Package className="w-8 h-8 text-muted-foreground/25" />
+                        <p className="text-sm text-muted-foreground">
+                          {hasFilters ? 'No orders match your filters.' : 'No orders yet.'}
+                        </p>
+                        {hasFilters && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => { setSearch(''); setStatusFilter('all') }}
+                          >
+                            Clear filters
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredOrders.map(order => (
+                    <TableRow
+                      key={order.id}
+                      className="cursor-pointer"
+                      onClick={() => router.push(`/orders/${order.id}`)}
+                    >
+                      <TableCell className="pl-4">
+                        <span className="font-mono text-xs text-primary">{order.number}</span>
+                      </TableCell>
+                      <TableCell>
+                        <div className="font-medium text-sm">{clientName(order.clientId)}</div>
+                        {clientContact(order.clientId) && (
+                          <div className="text-[11px] text-muted-foreground mt-0.5">
+                            {clientContact(order.clientId)}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <SourceBadge source={order.source} />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums text-sm text-muted-foreground">
+                        {order.lines.length}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge status={order.status} />
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                        {format(new Date(order.createdAt), 'dd MMM yyyy')}
+                      </TableCell>
+                      <TableCell
+                        className="pr-4"
+                        onClick={e => e.stopPropagation()}
+                      >
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                className="h-7 w-7 text-muted-foreground data-[state=open]:bg-muted"
+                              />
+                            }
+                          >
+                            <MoreHorizontal className="w-4 h-4" />
+                            <span className="sr-only">Order actions</span>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-44">
+                            <DropdownMenuItem
+                              render={<a href={`/orders/${order.id}`} />}
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              View Details
+                            </DropdownMenuItem>
+                            {(order.status === 'new' || order.status === 'changes-requested') && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  render={<a href={`/orders/${order.id}`} />}
+                                >
+                                  <Phone className="w-3.5 h-3.5" />
+                                  Log Call
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </Card>
         </TabsContent>
       </Tabs>
-
     </div>
   )
 }

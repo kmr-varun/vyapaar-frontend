@@ -1,32 +1,57 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { getClients, updateClient, deleteClient } from '@/lib/services/clients'
 import type { Client } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
+import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Search, Share2, Pencil, Trash2, Eye } from 'lucide-react'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { ConfirmDialog } from '@/components/ui/alert-dialog'
+import {
+  Plus, Search, Pencil, Trash2, MoreHorizontal,
+  Eye, EyeOff, Share2, Users, X,
+} from 'lucide-react'
 
 const inrFmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
+function SkeletonRow() {
+  return (
+    <TableRow>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <TableCell key={i}><div className="h-4 rounded bg-muted animate-pulse w-3/4" /></TableCell>
+      ))}
+    </TableRow>
+  )
+}
+
 export default function ClientsPage() {
+  const router = useRouter()
   const [clients, setClients] = useState<Client[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('active')
   const [sourceFilter, setSourceFilter] = useState<'all' | 'manual' | 'catalog'>('all')
+  const [deleteTarget, setDeleteTarget] = useState<Client | null>(null)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
     try {
-      const c = await getClients(true)
-      setClients(c)
-    } catch (e: unknown) { setError(e instanceof Error ? e.message : 'Failed to load.') }
-    setLoading(false)
+      setClients(await getClients(true))
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to load.')
+    } finally { setLoading(false) }
   }, [])
 
   useEffect(() => { load() }, [load])
@@ -37,139 +62,183 @@ export default function ClientsPage() {
     if (sourceFilter !== 'all' && c.source !== sourceFilter) return false
     if (search) {
       const q = search.toLowerCase()
-      return c.businessName.toLowerCase().includes(q) || c.contactName.toLowerCase().includes(q) || c.mobile.includes(search)
+      return c.businessName.toLowerCase().includes(q) ||
+        c.contactName.toLowerCase().includes(q) ||
+        c.mobile.includes(search)
     }
     return true
   })
 
+  const hasFilters = search || statusFilter !== 'active' || sourceFilter !== 'all'
+
+  async function toggleActive(client: Client) {
+    setTogglingId(client.id)
+    try {
+      await updateClient(client.id, { active: !client.active })
+      await load()
+    } finally { setTogglingId(null) }
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return
+    await deleteClient(deleteTarget.id)
+    await load()
+  }
+
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-5">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Clients</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{clients.filter(c => c.active).length} active clients</p>
+          <h1 className="text-lg font-semibold">Clients</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {clients.filter(c => c.active).length} active · {clients.length} total
+          </p>
         </div>
-        <Link href="/master/clients/new">
-          <Button size="sm" className="gap-1.5">
-            <Plus className="w-4 h-4" /> Add Client
-          </Button>
-        </Link>
+        <Button size="sm" onClick={() => router.push('/master/clients/new')} className="shrink-0">
+          <Plus className="w-4 h-4" /> Add Client
+        </Button>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="relative flex-1 min-w-48">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input placeholder="Search by name or mobile…" value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
-          </div>
-          <Select value={statusFilter} onValueChange={v => { if (v) setStatusFilter(v as typeof statusFilter) }}>
-            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={sourceFilter} onValueChange={v => { if (v) setSourceFilter(v as typeof sourceFilter) }}>
-            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All sources</SelectItem>
-              <SelectItem value="manual">Manual</SelectItem>
-              <SelectItem value="catalog">Catalog</SelectItem>
-            </SelectContent>
-          </Select>
+      <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="relative flex-1 min-w-48 max-w-xs">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+          <Input placeholder="Name, mobile…" value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-9 text-sm" />
         </div>
-        <div className="rounded-lg border border-border overflow-x-auto">
-          {loading ? (
-            <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">Loading…</div>
-          ) : error ? (
-            <div className="flex items-center justify-center h-32 text-destructive text-sm">{error}</div>
-          ) : (
-            <table className="w-full text-sm min-w-[700px]">
-              <thead className="bg-muted/40">
-                <tr>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Business</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Contact</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Mobile</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Credit</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Source</th>
-                  <th className="px-4 py-3 w-16 font-medium text-muted-foreground">Active</th>
-                  <th className="px-4 py-3 w-28 font-medium text-muted-foreground"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="text-center text-muted-foreground px-4 py-12">
-                      {search ? 'No clients match your search.' : 'No clients yet. Add one to get started.'}
-                    </td>
-                  </tr>
-                ) : filtered.map(c => {
-                  const used = c.creditLimit > 0 ? Math.max(0, c.creditLimit - (c.creditLimit * 0.7)) : 0
-                  const available = c.creditLimit - used
-                  return (
-                    <tr key={c.id} className={`border-t border-border hover:bg-muted/20 ${!c.active ? 'opacity-50' : ''}`}>
-                      <td className="px-4 py-3">
-                        <div>
-                          <p className="font-medium">{c.businessName}</p>
-                          <p className="text-xs text-muted-foreground">{c.billingAddress.substring(0, 40)}{c.billingAddress.length > 40 ? '…' : ''}</p>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">{c.contactName}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{c.mobile}</td>
-                      <td className="px-4 py-3">
-                        <div>
-                          <p className="text-sm font-medium">{inrFmt.format(c.creditLimit)}</p>
-                          <p className="text-xs text-muted-foreground italic">{inrFmt.format(available)} left</p>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${c.source === 'catalog' ? 'bg-secondary text-secondary-foreground' : 'bg-muted text-muted-foreground'}`}>
-                          {c.source}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Switch checked={c.active} onCheckedChange={async () => { await updateClient(c.id, { active: !c.active }); await load() }} />
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1">
-                          <Link href={`/master/clients/${c.id}`}>
-                            <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title="View">
-                              <Eye className="w-3.5 h-3.5" />
-                            </button>
-                          </Link>
-                          {c.active && (
-                            <Link href={`/master/clients/${c.id}/send-link`}>
-                              <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title="Send Link">
-                                <Share2 className="w-3.5 h-3.5" />
-                              </button>
-                            </Link>
-                          )}
-                          <Link href={`/master/clients/${c.id}/edit`}>
-                            <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title="Edit">
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                          </Link>
-                          <button
-                            className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
-                            title="Delete"
-                            onClick={async () => {
-                              if (!confirm(`Delete client "${c.businessName}"? This cannot be undone.`)) return
-                              try { await deleteClient(c.id); await load() } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Failed to delete.') }
-                            }}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <Select value={statusFilter} onValueChange={v => v && setStatusFilter(v as typeof statusFilter)}>
+          <SelectTrigger className="w-32 h-9 text-sm"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={sourceFilter} onValueChange={v => v && setSourceFilter(v as typeof sourceFilter)}>
+          <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All sources</SelectItem>
+            <SelectItem value="manual">Manual</SelectItem>
+            <SelectItem value="catalog">Catalog</SelectItem>
+          </SelectContent>
+        </Select>
+        {hasFilters && (
+          <Button variant="ghost" size="sm" className="text-muted-foreground h-9 gap-1" onClick={() => { setSearch(''); setStatusFilter('active'); setSourceFilter('all') }}>
+            <X className="w-3.5 h-3.5" /> Clear
+          </Button>
+        )}
+        <span className="ml-auto text-sm text-muted-foreground shrink-0">
+          {filtered.length} {filtered.length === 1 ? 'client' : 'clients'}
+        </span>
       </div>
+
+      {error ? (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-10 text-center">
+          <p className="text-sm text-destructive mb-3">{error}</p>
+          <Button variant="outline" size="sm" onClick={load}>Retry</Button>
+        </div>
+      ) : (
+        <Card className="overflow-hidden p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">Business</TableHead>
+                <TableHead>Contact</TableHead>
+                <TableHead>Mobile</TableHead>
+                <TableHead>Credit Limit</TableHead>
+                <TableHead>Source</TableHead>
+                <TableHead className="w-24">Status</TableHead>
+                <TableHead className="w-10 pr-4" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
+              ) : filtered.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={7} className="py-16 text-center">
+                    <div className="flex flex-col items-center gap-2">
+                      <Users className="w-8 h-8 text-muted-foreground/25" />
+                      <p className="text-sm text-muted-foreground">
+                        {hasFilters ? 'No clients match your filters.' : 'No clients yet. Add one to get started.'}
+                      </p>
+                      {hasFilters && (
+                        <Button variant="ghost" size="sm" onClick={() => { setSearch(''); setStatusFilter('active'); setSourceFilter('all') }}>
+                          Clear filters
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : filtered.map(c => (
+                <TableRow key={c.id} className={!c.active ? 'opacity-50' : undefined}>
+                  <TableCell className="pl-4">
+                    <div className="font-medium">{c.businessName}</div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5 truncate max-w-[200px]">
+                      {c.billingAddress}
+                    </div>
+                  </TableCell>
+                  <TableCell>{c.contactName}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{c.mobile}</TableCell>
+                  <TableCell>
+                    <div className="font-medium text-sm">{inrFmt.format(c.creditLimit)}</div>
+                    <div className="text-[11px] text-muted-foreground">{c.creditDays}d terms</div>
+                  </TableCell>
+                  <TableCell>
+                    <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium border ${c.source === 'catalog' ? 'bg-blue-500/8 text-blue-600 border-blue-500/20' : 'bg-muted text-muted-foreground border-border'}`}>
+                      {c.source}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={c.active ? 'default' : 'secondary'} className="text-[11px]">
+                      {c.active ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="pr-4">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="h-7 w-7 text-muted-foreground" />}>
+                        <MoreHorizontal className="w-4 h-4" />
+                        <span className="sr-only">Actions</span>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem render={<a href={`/master/clients/${c.id}`} />}>
+                          <Eye className="w-3.5 h-3.5" /> View Details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem render={<a href={`/master/clients/${c.id}/edit`} />}>
+                          <Pencil className="w-3.5 h-3.5" /> Edit
+                        </DropdownMenuItem>
+                        {c.active && (
+                          <DropdownMenuItem render={<a href={`/master/clients/${c.id}/send-link`} />}>
+                            <Share2 className="w-3.5 h-3.5" /> Send Catalog Link
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem disabled={togglingId === c.id} onClick={() => toggleActive(c)}>
+                          {c.active
+                            ? <><EyeOff className="w-3.5 h-3.5" /> Deactivate</>
+                            : <><Eye className="w-3.5 h-3.5" /> Activate</>}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => setDeleteTarget(c)}>
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={open => !open && setDeleteTarget(null)}
+        title={`Delete "${deleteTarget?.businessName}"?`}
+        description="This will permanently remove the client record and cannot be undone."
+        confirmLabel="Delete Client"
+        destructive
+        onConfirm={handleDelete}
+      />
     </div>
   )
 }

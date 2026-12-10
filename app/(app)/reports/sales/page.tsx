@@ -8,6 +8,9 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { Download } from 'lucide-react'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 
 const inr = (v: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v)
@@ -123,33 +126,38 @@ export default function SalesReportPage() {
           <CardTitle className="text-sm">Line Items</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[600px]">
-              <thead className="border-b border-border bg-muted/40">
-                <tr>
-                  {['Date', 'Order #', 'Client', 'Variant', 'Qty', 'Unit Price', 'Taxable', 'GST %', 'GST Amt', 'Total'].map(h => (
-                    <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground whitespace-nowrap">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {salesRows.map((row, i) => (
-                  <tr key={i} className="border-b border-border/50 hover:bg-muted/20">
-                    <td className="px-4 py-3 whitespace-nowrap">{row.date}</td>
-                    <td className="px-4 py-3 font-medium">{row.order}</td>
-                    <td className="px-4 py-3">{row.client}</td>
-                    <td className="px-4 py-3">{row.variant}</td>
-                    <td className="px-4 py-3 text-right">{row.qty}</td>
-                    <td className="px-4 py-3 text-right">{inr(row.unitPrice)}</td>
-                    <td className="px-4 py-3 text-right">{inr(row.taxable)}</td>
-                    <td className="px-4 py-3 text-center">{row.gstPct}%</td>
-                    <td className="px-4 py-3 text-right">{inr(row.gstAmt)}</td>
-                    <td className="px-4 py-3 text-right font-medium">{inr(row.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">Date</TableHead>
+                <TableHead>Order #</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Variant</TableHead>
+                <TableHead className="text-right">Qty</TableHead>
+                <TableHead className="text-right">Unit Price</TableHead>
+                <TableHead className="text-right">Taxable</TableHead>
+                <TableHead className="text-center">GST %</TableHead>
+                <TableHead className="text-right">GST Amt</TableHead>
+                <TableHead className="text-right pr-4">Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {salesRows.map((row, i) => (
+                <TableRow key={i}>
+                  <TableCell className="pl-4 whitespace-nowrap">{row.date}</TableCell>
+                  <TableCell className="font-medium">{row.order}</TableCell>
+                  <TableCell>{row.client}</TableCell>
+                  <TableCell>{row.variant}</TableCell>
+                  <TableCell className="text-right">{row.qty}</TableCell>
+                  <TableCell className="text-right">{inr(row.unitPrice)}</TableCell>
+                  <TableCell className="text-right">{inr(row.taxable)}</TableCell>
+                  <TableCell className="text-center">{row.gstPct}%</TableCell>
+                  <TableCell className="text-right">{inr(row.gstAmt)}</TableCell>
+                  <TableCell className="text-right pr-4 font-medium">{inr(row.total)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 
@@ -158,33 +166,33 @@ export default function SalesReportPage() {
         <CardHeader className="pb-2">
           <CardTitle className="text-sm">GST Breakdown</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[600px]">
-            <thead className="border-b border-border">
-              <tr className="text-muted-foreground">
-                <th className="text-left pb-2">GST Rate</th>
-                <th className="text-right pb-2">Taxable Amount</th>
-                <th className="text-right pb-2">GST</th>
-                <th className="text-right pb-2">Total</th>
-              </tr>
-            </thead>
-            <tbody>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">GST Rate</TableHead>
+                <TableHead className="text-right">Taxable Amount</TableHead>
+                <TableHead className="text-right">GST</TableHead>
+                <TableHead className="text-right pr-4">Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {gstBreakdown.map(row => (
-                <tr key={row.rate} className="border-b border-border/50 last:border-0">
-                  <td className="py-2">{row.rate}</td>
-                  <td className="text-right">{row.taxable ? inr(row.taxable) : '—'}</td>
-                  <td className="text-right">{row.gst ? inr(row.gst) : '—'}</td>
-                  <td className="text-right font-medium">{row.total ? inr(row.total) : '—'}</td>
-                </tr>
+                <TableRow key={row.rate}>
+                  <TableCell className="pl-4">{row.rate}</TableCell>
+                  <TableCell className="text-right">{row.taxable ? inr(row.taxable) : '—'}</TableCell>
+                  <TableCell className="text-right">{row.gst ? inr(row.gst) : '—'}</TableCell>
+                  <TableCell className="text-right pr-4 font-medium">{row.total ? inr(row.total) : '—'}</TableCell>
+                </TableRow>
               ))}
-              <tr className="font-semibold">
-                <td className="pt-2">Total</td>
-                <td className="text-right pt-2">{inr(109000)}</td>
-                <td className="text-right pt-2">{inr(19620)}</td>
-                <td className="text-right pt-2">{inr(128620)}</td>
-              </tr>
-            </tbody>
-          </table>
+              <TableRow className="font-semibold hover:bg-transparent border-t border-border">
+                <TableCell className="pl-4 pt-3">Total</TableCell>
+                <TableCell className="text-right pt-3">{inr(109000)}</TableCell>
+                <TableCell className="text-right pt-3">{inr(19620)}</TableCell>
+                <TableCell className="text-right pr-4 pt-3">{inr(128620)}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

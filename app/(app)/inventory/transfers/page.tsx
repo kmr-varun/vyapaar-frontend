@@ -8,6 +8,10 @@ import { getVariants } from '@/lib/services/variants'
 import type { StockTransfer, Bin, Variant } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 import { Plus } from 'lucide-react'
 import { format } from 'date-fns'
 
@@ -57,50 +61,52 @@ export default function TransfersPage() {
       </div>
 
       <div className="px-6 py-4">
-        <div className="rounded-lg border border-border overflow-x-auto">
-          <table className="w-full text-sm min-w-[600px]">
-            <thead className="bg-muted/40">
-              <tr>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">ID</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">From Bin</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">To Bin</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Variant</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">Qty (packs)</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Created</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Received</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Action</th>
-              </tr>
-            </thead>
-            <tbody>
+        <Card className="overflow-hidden p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">ID</TableHead>
+                <TableHead>From Bin</TableHead>
+                <TableHead>To Bin</TableHead>
+                <TableHead>Variant</TableHead>
+                <TableHead className="text-right">Qty (packs)</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead>Received</TableHead>
+                <TableHead className="pr-4">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {transfers.length === 0 ? (
-                <tr><td colSpan={9} className="text-center px-4 py-12 text-muted-foreground">No transfers yet</td></tr>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={9} className="text-center py-16 text-muted-foreground">No transfers yet</TableCell>
+                </TableRow>
               ) : transfers.map(t => {
                 const fromBin = bins.find(b => b.id === t.fromBinId)
                 const toBin = bins.find(b => b.id === t.toBinId)
                 const variant = variants.find(v => v.id === t.variantId)
                 const cfg = statusConfig[t.status] ?? {}
                 return (
-                  <tr key={t.id} className="border-t border-border hover:bg-muted/20">
-                    <td className="px-4 py-3 font-mono text-xs">{t.id.slice(0, 6)}</td>
-                    <td className="px-4 py-3 font-mono text-xs">{fromBin?.code ?? t.fromBinId}</td>
-                    <td className="px-4 py-3 font-mono text-xs">{toBin?.code ?? t.toBinId}</td>
-                    <td className="px-4 py-3">{variant ? `${variant.flavour} ${variant.packSize}${variant.packUnit}` : t.variantId}</td>
-                    <td className="px-4 py-3 text-right">{t.qty}</td>
-                    <td className="px-4 py-3"><Badge variant="outline" className={`text-[10px] ${cfg.className}`}>{cfg.label}</Badge></td>
-                    <td className="px-4 py-3 text-muted-foreground">{fmtDate(t.createdAt)}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{t.receivedAt ? fmtDate(t.receivedAt) : '—'}</td>
-                    <td className="px-4 py-3">
+                  <TableRow key={t.id}>
+                    <TableCell className="pl-4 font-mono text-xs">{t.id.slice(0, 6)}</TableCell>
+                    <TableCell className="font-mono text-xs">{fromBin?.code ?? t.fromBinId}</TableCell>
+                    <TableCell className="font-mono text-xs">{toBin?.code ?? t.toBinId}</TableCell>
+                    <TableCell className="text-sm">{variant ? `${variant.flavour} ${variant.packSize}${variant.packUnit}` : t.variantId}</TableCell>
+                    <TableCell className="text-right tabular-nums">{t.qty}</TableCell>
+                    <TableCell><Badge variant="outline" className={`text-[10px] ${cfg.className}`}>{cfg.label}</Badge></TableCell>
+                    <TableCell className="text-muted-foreground text-sm">{fmtDate(t.createdAt)}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">{t.receivedAt ? fmtDate(t.receivedAt) : '—'}</TableCell>
+                    <TableCell className="pr-4">
                       {t.status === 'in-transit' && (
                         <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleReceive(t.id)}>Mark Received</Button>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       </div>
     </div>
   )

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { getBrands } from '@/lib/services/brands'
 import { getProducts } from '@/lib/services/products'
 import { getVariants, updateVariant, deleteVariant } from '@/lib/services/variants'
@@ -11,11 +11,20 @@ import type { Brand, Product, Variant, Category } from '@/lib/types'
 import type { User } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
+import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Plus, Search, Pencil, Trash2, Eye, ChevronDown } from 'lucide-react'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { ConfirmDialog } from '@/components/ui/alert-dialog'
+import { Plus, Search, Pencil, Trash2, Eye, EyeOff, MoreHorizontal, Boxes, ChevronDown } from 'lucide-react'
 import { format } from 'date-fns'
 
 const inrFmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
@@ -75,9 +84,12 @@ function MultiSelectFilter({
 type SortKey = 'az' | 'za' | 'newest' | 'oldest'
 
 export default function VariantsPage() {
+  const router = useRouter()
   const [brands, setBrands] = useState<Brand[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [variants, setVariants] = useState<Variant[]>([])
+  const [deleteTarget, setDeleteTarget] = useState<Variant | null>(null)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
@@ -175,18 +187,30 @@ export default function VariantsPage() {
     setSearch('')
   }
 
+  async function toggleActive(variant: Variant) {
+    setTogglingId(variant.id)
+    try { await updateVariant(variant.id, { active: !variant.active }); await load() }
+    finally { setTogglingId(null) }
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return
+    await deleteVariant(deleteTarget.id)
+    await load()
+  }
+
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-5">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Variants / SKUs</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{variants.filter(v => v.active).length} active SKUs</p>
+          <h1 className="text-lg font-semibold">Variants / SKUs</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {variants.filter(v => v.active).length} active · {variants.length} total
+          </p>
         </div>
-        <Link href="/master/variants/new">
-          <Button size="sm" className="gap-1.5">
-            <Plus className="w-4 h-4" /> Add Variant
-          </Button>
-        </Link>
+        <Button size="sm" onClick={() => router.push('/master/variants/new')} className="shrink-0">
+          <Plus className="w-4 h-4" /> Add Variant
+        </Button>
       </div>
 
       <div className="space-y-3">
@@ -302,85 +326,115 @@ export default function VariantsPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-border overflow-x-auto">
-        {loading ? (
-          <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">Loading…</div>
-        ) : error ? (
-          <div className="flex items-center justify-center h-32 text-destructive text-sm">{error}</div>
-        ) : (
-          <table className="w-full text-sm min-w-[1000px]">
-            <thead className="bg-muted/40">
-              <tr>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">SKU Code</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Product / Brand</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Flavour</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Pack Size</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">MRP</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">Carton Size</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated On</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated By</th>
-                <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
-                <th className="px-4 py-3 w-24 font-medium text-muted-foreground">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="text-center text-muted-foreground px-4 py-12">
-                    No variants match your filters.
-                  </td>
-                </tr>
+      {error ? (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-10 text-center">
+          <p className="text-sm text-destructive mb-3">{error}</p>
+          <Button variant="outline" size="sm" onClick={load}>Retry</Button>
+        </div>
+      ) : (
+        <Card className="overflow-hidden p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">SKU Code</TableHead>
+                <TableHead>Product / Brand</TableHead>
+                <TableHead>Flavour</TableHead>
+                <TableHead>Pack Size</TableHead>
+                <TableHead className="text-right">MRP</TableHead>
+                <TableHead className="text-right">Carton</TableHead>
+                <TableHead>Updated</TableHead>
+                <TableHead className="w-24">Status</TableHead>
+                <TableHead className="w-10 pr-4" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 6 }).map((_, i) => (
+                  <TableRow key={i}>
+                    {Array.from({ length: 9 }).map((_, j) => (
+                      <TableCell key={j}><div className="h-4 rounded bg-muted animate-pulse w-3/4" /></TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : filtered.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={9} className="py-16 text-center">
+                    <div className="flex flex-col items-center gap-2">
+                      <Boxes className="w-8 h-8 text-muted-foreground/25" />
+                      <p className="text-sm text-muted-foreground">No variants match your filters.</p>
+                      {activeFilterCount > 0 && (
+                        <Button variant="ghost" size="sm" onClick={resetFilters}>Clear filters</Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
               ) : filtered.map(v => {
                 const prod = productMap[v.productId]
                 return (
-                  <tr key={v.id} className={`border-t border-border hover:bg-muted/20 ${!v.active ? 'opacity-50' : ''}`}>
-                    <td className="px-4 py-3 font-mono text-xs">{v.skuCode}</td>
-                    <td className="px-4 py-3">
-                      <div>
-                        <p className="font-medium">{prod?.name ?? '—'}</p>
-                        <p className="text-xs text-muted-foreground">{prod ? brandMap[prod.brandId] : ''}</p>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">{v.flavour}</td>
-                    <td className="px-4 py-3">{v.packSize} {v.packUnit}</td>
-                    <td className="px-4 py-3 text-right">{inrFmt.format(v.mrp)}</td>
-                    <td className="px-4 py-3 text-right">{v.unitsPerCarton}</td>
-                    <td className="px-4 py-3 text-muted-foreground text-xs">{fmtDate(v.updatedAt)}</td>
-                    <td className="px-4 py-3 text-muted-foreground text-xs">{v.updatedBy ? ((userMap[v.updatedBy] ?? v.updatedBy).split(' ')[0]) : '—'}</td>
-                    <td className="px-4 py-3">
-                      <Switch checked={v.active} onCheckedChange={async () => { await updateVariant(v.id, { active: !v.active }); await load() }} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
-                        <Link href={`/master/variants/${v.id}`}>
-                          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title="View">
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-                        </Link>
-                        <Link href={`/master/variants/${v.id}/edit`}>
-                          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title="Edit">
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                        </Link>
-                        <button
-                          className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
-                          title="Delete"
-                          onClick={async () => {
-                            if (!confirm(`Delete SKU "${v.skuCode}"? This cannot be undone.`)) return
-                            try { await deleteVariant(v.id); await load() } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Failed to delete.') }
-                          }}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                  <TableRow key={v.id} className={!v.active ? 'opacity-50' : undefined}>
+                    <TableCell className="pl-4 font-mono text-xs">{v.skuCode}</TableCell>
+                    <TableCell>
+                      <div className="font-medium text-sm">{prod?.name ?? '—'}</div>
+                      {prod && <div className="text-[11px] text-muted-foreground mt-0.5">{brandMap[prod.brandId]}</div>}
+                    </TableCell>
+                    <TableCell className="text-sm">{v.flavour}</TableCell>
+                    <TableCell className="text-sm">{v.packSize} {v.packUnit}</TableCell>
+                    <TableCell className="text-right font-medium text-sm">{inrFmt.format(v.mrp)}</TableCell>
+                    <TableCell className="text-right text-muted-foreground text-sm">{v.unitsPerCarton}</TableCell>
+                    <TableCell>
+                      <div className="text-sm">{fmtDate(v.updatedAt)}</div>
+                      {v.updatedBy && userMap[v.updatedBy] && (
+                        <div className="text-[11px] text-muted-foreground mt-0.5">{userMap[v.updatedBy].split(' ')[0]}</div>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={v.active ? 'default' : 'secondary'} className="text-[11px]">
+                        {v.active ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="pr-4">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="h-7 w-7 text-muted-foreground" />}>
+                          <MoreHorizontal className="w-4 h-4" />
+                          <span className="sr-only">Actions</span>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-44">
+                          <DropdownMenuItem render={<a href={`/master/variants/${v.id}`} />}>
+                            <Eye className="w-3.5 h-3.5" /> View
+                          </DropdownMenuItem>
+                          <DropdownMenuItem render={<a href={`/master/variants/${v.id}/edit`} />}>
+                            <Pencil className="w-3.5 h-3.5" /> Edit
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem disabled={togglingId === v.id} onClick={() => toggleActive(v)}>
+                            {v.active
+                              ? <><EyeOff className="w-3.5 h-3.5" /> Deactivate</>
+                              : <><Eye className="w-3.5 h-3.5" /> Activate</>}
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem variant="destructive" onClick={() => setDeleteTarget(v)}>
+                            <Trash2 className="w-3.5 h-3.5" /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </tbody>
-          </table>
-        )}
-      </div>
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={open => !open && setDeleteTarget(null)}
+        title={`Delete "${deleteTarget?.skuCode}"?`}
+        description="This will permanently remove the SKU and cannot be undone."
+        confirmLabel="Delete SKU"
+        destructive
+        onConfirm={handleDelete}
+      />
     </div>
   )
 }

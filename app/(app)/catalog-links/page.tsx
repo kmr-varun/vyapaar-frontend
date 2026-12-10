@@ -1,12 +1,21 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { getCatalogLinks, deactivateCatalogLink } from '@/lib/services/catalog-links'
 import type { CatalogLink } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Plus, Copy, CheckCheck, ExternalLink, Trash2, Eye, ShoppingCart } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { ConfirmDialog } from '@/components/ui/alert-dialog'
+import { Plus, Copy, CheckCheck, ExternalLink, PowerOff, MoreHorizontal, Eye, ShoppingCart, Link2 } from 'lucide-react'
 
 function timeLeft(expiresAt: string): string {
   const diff = new Date(expiresAt).getTime() - Date.now()
@@ -17,10 +26,22 @@ function timeLeft(expiresAt: string): string {
   return `${m}m left`
 }
 
+function SkeletonRow() {
+  return (
+    <TableRow>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <TableCell key={i}><div className="h-4 rounded bg-muted animate-pulse w-3/4" /></TableCell>
+      ))}
+    </TableRow>
+  )
+}
+
 export default function CatalogLinksPage() {
+  const router = useRouter()
   const [links, setLinks] = useState<CatalogLink[]>([])
   const [loading, setLoading] = useState(true)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [deactivateTarget, setDeactivateTarget] = useState<CatalogLink | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -30,11 +51,6 @@ export default function CatalogLinksPage() {
 
   useEffect(() => { load() }, [load])
 
-  async function handleDeactivate(id: string) {
-    await deactivateCatalogLink(id)
-    await load()
-  }
-
   async function handleCopy(link: CatalogLink) {
     const url = `${window.location.origin}/c/${link.token}`
     await navigator.clipboard.writeText(url)
@@ -42,135 +58,134 @@ export default function CatalogLinksPage() {
     setTimeout(() => setCopiedId(null), 2000)
   }
 
-  const isExpired = (link: CatalogLink) =>
-    !link.active || new Date(link.expiresAt) < new Date()
+  async function handleDeactivate() {
+    if (!deactivateTarget) return
+    await deactivateCatalogLink(deactivateTarget.id)
+    await load()
+  }
+
+  const isExpired = (link: CatalogLink) => !link.active || new Date(link.expiresAt) < new Date()
+  const activeCount = links.filter(l => !isExpired(l)).length
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-5">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Catalog Links</h1>
+          <h1 className="text-lg font-semibold">Catalog Links</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Dynamic links for clients — expire after 24 hours
+            {activeCount} active · expire after 24 hours
           </p>
         </div>
-        <Link href="/catalog-links/new">
-          <Button size="sm" className="gap-1.5">
-            <Plus className="w-4 h-4" /> Create Link
-          </Button>
-        </Link>
+        <Button size="sm" onClick={() => router.push('/catalog-links/new')} className="shrink-0">
+          <Plus className="w-4 h-4" /> Create Link
+        </Button>
       </div>
 
-      <div className="rounded-lg border border-border overflow-x-auto">
-        {loading ? (
-          <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
-            Loading…
-          </div>
-        ) : links.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-40 text-muted-foreground text-sm gap-2">
-            <p>No catalog links yet.</p>
-            <Link href="/catalog-links/new">
-              <Button size="sm" variant="outline" className="gap-1.5">
-                <Plus className="w-3.5 h-3.5" /> Create your first link
-              </Button>
-            </Link>
-          </div>
-        ) : (
-          <table className="w-full text-sm min-w-[700px]">
-            <thead className="bg-muted/40">
-              <tr>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Title</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Brands</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Expiry</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">
-                  <Eye className="w-3.5 h-3.5 inline mr-1" />Views
-                </th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">
-                  <ShoppingCart className="w-3.5 h-3.5 inline mr-1" />Checkouts
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                <th className="px-4 py-3 font-medium text-muted-foreground">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {links.map(link => {
-                const expired = isExpired(link)
-                return (
-                  <tr
-                    key={link.id}
-                    className={`border-t border-border hover:bg-muted/20 ${expired ? 'opacity-60' : ''}`}
-                  >
-                    <td className="px-4 py-3">
-                      <p className="font-medium">{link.title}</p>
-                      <p className="text-xs text-muted-foreground font-mono mt-0.5">
-                        {link.token.slice(0, 12)}…
-                      </p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="text-xs text-muted-foreground">
-                        {link.brandIds.length} brand{link.brandIds.length !== 1 ? 's' : ''}
-                        {link.productIds.length > 0
-                          ? `, ${link.productIds.length} SKU${link.productIds.length !== 1 ? 's' : ''}`
-                          : ' (all)'}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`text-xs font-medium ${expired ? 'text-destructive' : 'text-amber-600 dark:text-amber-400'}`}>
-                        {timeLeft(link.expiresAt)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">{link.viewCount}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{link.checkoutCount}</td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        variant={expired ? 'secondary' : 'default'}
-                        className="text-xs"
-                      >
-                        {expired ? 'Expired' : 'Active'}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1.5">
+      <Card className="overflow-hidden p-0">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="pl-4">Title</TableHead>
+              <TableHead>Scope</TableHead>
+              <TableHead>Expiry</TableHead>
+              <TableHead className="text-right">
+                <div className="inline-flex items-center gap-1"><Eye className="w-3.5 h-3.5" /> Views</div>
+              </TableHead>
+              <TableHead className="text-right">
+                <div className="inline-flex items-center gap-1"><ShoppingCart className="w-3.5 h-3.5" /> Checkouts</div>
+              </TableHead>
+              <TableHead className="w-24">Status</TableHead>
+              <TableHead className="w-10 pr-4" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              Array.from({ length: 3 }).map((_, i) => <SkeletonRow key={i} />)
+            ) : links.length === 0 ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={7} className="py-16 text-center">
+                  <div className="flex flex-col items-center gap-3">
+                    <Link2 className="w-8 h-8 text-muted-foreground/25" />
+                    <p className="text-sm text-muted-foreground">No catalog links yet.</p>
+                    <Button size="sm" variant="outline" onClick={() => router.push('/catalog-links/new')}>
+                      <Plus className="w-3.5 h-3.5" /> Create your first link
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : links.map(link => {
+              const expired = isExpired(link)
+              return (
+                <TableRow key={link.id} className={expired ? 'opacity-55' : undefined}>
+                  <TableCell className="pl-4">
+                    <div className="font-medium text-sm">{link.title}</div>
+                    <div className="text-[11px] text-muted-foreground font-mono mt-0.5">{link.token.slice(0, 12)}…</div>
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {link.brandIds.length} brand{link.brandIds.length !== 1 ? 's' : ''}
+                    {link.productIds.length > 0
+                      ? `, ${link.productIds.length} SKU${link.productIds.length !== 1 ? 's' : ''}`
+                      : ' (all products)'}
+                  </TableCell>
+                  <TableCell>
+                    <span className={`text-xs font-medium ${expired ? 'text-destructive' : 'text-amber-600'}`}>
+                      {timeLeft(link.expiresAt)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums text-sm">{link.viewCount}</TableCell>
+                  <TableCell className="text-right tabular-nums text-sm">{link.checkoutCount}</TableCell>
+                  <TableCell>
+                    <Badge variant={expired ? 'secondary' : 'default'} className="text-[11px]">
+                      {expired ? 'Expired' : 'Active'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="pr-4">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="h-7 w-7 text-muted-foreground" />}>
+                        <MoreHorizontal className="w-4 h-4" />
+                        <span className="sr-only">Actions</span>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44">
                         {!expired && (
                           <>
-                            <button
-                              onClick={() => handleCopy(link)}
-                              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                              title="Copy link"
-                            >
+                            <DropdownMenuItem onClick={() => handleCopy(link)}>
                               {copiedId === link.id
-                                ? <><CheckCheck className="w-3.5 h-3.5 text-emerald-500" /> Copied</>
-                                : <><Copy className="w-3.5 h-3.5" /> Copy</>}
-                            </button>
-                            <span className="text-muted-foreground">·</span>
-                            <a
-                              href={`/c/${link.token}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                            >
+                                ? <><CheckCheck className="w-3.5 h-3.5 text-emerald-500" /> Copied!</>
+                                : <><Copy className="w-3.5 h-3.5" /> Copy Link</>}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem render={<a href={`/c/${link.token}`} target="_blank" rel="noopener noreferrer" />}>
                               <ExternalLink className="w-3.5 h-3.5" /> Preview
-                            </a>
-                            <span className="text-muted-foreground">·</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem variant="destructive" onClick={() => setDeactivateTarget(link)}>
+                              <PowerOff className="w-3.5 h-3.5" /> Deactivate
+                            </DropdownMenuItem>
                           </>
                         )}
-                        <button
-                          onClick={() => handleDeactivate(link.id)}
-                          disabled={expired}
-                          className="inline-flex items-center gap-1 text-xs text-destructive hover:underline disabled:opacity-40 disabled:cursor-not-allowed"
-                          title="Deactivate"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" /> Deactivate
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+                        {expired && (
+                          <DropdownMenuItem className="text-muted-foreground" disabled>
+                            Link expired
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
+      </Card>
+
+      <ConfirmDialog
+        open={!!deactivateTarget}
+        onOpenChange={open => !open && setDeactivateTarget(null)}
+        title={`Deactivate "${deactivateTarget?.title}"?`}
+        description="The link will stop working immediately. Clients who have it open will get an error."
+        confirmLabel="Deactivate"
+        destructive
+        onConfirm={handleDeactivate}
+      />
     </div>
   )
 }

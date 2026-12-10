@@ -17,6 +17,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Plus, AlertTriangle } from 'lucide-react'
 import { format } from 'date-fns'
+import { Card } from '@/components/ui/card'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 
 function fmtDate(d: string) { try { return format(new Date(d), 'dd MMM yyyy') } catch { return d } }
 
@@ -147,83 +151,87 @@ export default function PurchasesPage() {
           </div>
 
           <TabsContent value="purchases">
-            <div className="rounded-lg border border-border overflow-x-auto">
-              <table className="w-full text-sm min-w-[600px]">
-                <thead className="bg-muted/40">
-                  <tr>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Invoice #</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Vendor</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Date</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Unit</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Lines</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Card className="overflow-hidden p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="pl-4">Invoice #</TableHead>
+                    <TableHead>Vendor</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Unit</TableHead>
+                    <TableHead className="text-right">Lines</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="pr-4">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {purchases.length === 0 ? (
-                    <tr><td colSpan={7} className="text-center px-4 py-12 text-muted-foreground">No purchases yet</td></tr>
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={7} className="text-center py-16 text-muted-foreground">No purchases yet</TableCell>
+                    </TableRow>
                   ) : purchases.map(p => {
                     const vendor = vendors.find(v => v.id === p.vendorId)
                     const unit = units.find(u => u.id === p.unitId)
                     const cfg = statusConfig[p.status] ?? statusConfig['draft']
                     return (
-                      <tr key={p.id} className="border-t border-border hover:bg-muted/20">
-                        <td className="px-4 py-3 font-mono text-xs">{p.vendorInvoiceNumber}</td>
-                        <td className="px-4 py-3">{vendor?.name ?? p.vendorId}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{fmtDate(p.vendorInvoiceDate)}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{unit?.name ?? p.unitId}</td>
-                        <td className="px-4 py-3">{p.lines.length}</td>
-                        <td className="px-4 py-3"><Badge variant="outline" className={`text-[10px] ${cfg.className}`}>{cfg.label}</Badge></td>
-                        <td className="px-4 py-3">
+                      <TableRow key={p.id}>
+                        <TableCell className="pl-4 font-mono text-xs">{p.vendorInvoiceNumber}</TableCell>
+                        <TableCell className="font-medium">{vendor?.name ?? p.vendorId}</TableCell>
+                        <TableCell className="text-muted-foreground text-sm">{fmtDate(p.vendorInvoiceDate)}</TableCell>
+                        <TableCell className="text-muted-foreground text-sm">{unit?.name ?? p.unitId}</TableCell>
+                        <TableCell className="text-right tabular-nums">{p.lines.length}</TableCell>
+                        <TableCell><Badge variant="outline" className={`text-[10px] ${cfg.className}`}>{cfg.label}</Badge></TableCell>
+                        <TableCell className="pr-4">
                           {p.status === 'grn-pending' && canAdd && (
                             <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => openGRNDialog(p)}>Create GRN</Button>
                           )}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     )
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
+            </Card>
           </TabsContent>
 
           <TabsContent value="grn">
-            <div className="rounded-lg border border-border overflow-x-auto">
-              <table className="w-full text-sm min-w-[600px]">
-                <thead className="bg-muted/40">
-                  <tr>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">GRN ID</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Purchase</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Floor</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Variance</th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Created</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Card className="overflow-hidden p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="pl-4">GRN ID</TableHead>
+                    <TableHead>Purchase</TableHead>
+                    <TableHead>Floor</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Variance</TableHead>
+                    <TableHead className="pr-4">Created</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {grns.length === 0 ? (
-                    <tr><td colSpan={6} className="text-center px-4 py-12 text-muted-foreground">No GRNs yet</td></tr>
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={6} className="text-center py-16 text-muted-foreground">No GRNs yet</TableCell>
+                    </TableRow>
                   ) : grns.map(g => {
                     const floor = floors.find(f => f.id === g.floorId)
                     return (
-                      <tr key={g.id} className="border-t border-border hover:bg-muted/20">
-                        <td className="px-4 py-3 font-mono text-xs">{g.id.slice(0, 8)}</td>
-                        <td className="px-4 py-3 text-muted-foreground font-mono text-xs">{g.purchaseId.slice(0, 8)}</td>
-                        <td className="px-4 py-3">{floor?.name ?? g.floorId}</td>
-                        <td className="px-4 py-3"><Badge variant="outline" className="text-[10px]">{g.status}</Badge></td>
-                        <td className="px-4 py-3">
+                      <TableRow key={g.id}>
+                        <TableCell className="pl-4 font-mono text-xs">{g.id.slice(0, 8)}</TableCell>
+                        <TableCell className="text-muted-foreground font-mono text-xs">{g.purchaseId.slice(0, 8)}</TableCell>
+                        <TableCell className="text-sm">{floor?.name ?? g.floorId}</TableCell>
+                        <TableCell><Badge variant="outline" className="text-[10px]">{g.status}</Badge></TableCell>
+                        <TableCell>
                           {g.hasVariance ? (
                             <span className="flex items-center gap-1 text-xs text-amber-500"><AlertTriangle className="w-3 h-3" /> Yes</span>
                           ) : <span className="text-xs text-muted-foreground">None</span>}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground">{fmtDate(g.createdAt)}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell className="pr-4 text-muted-foreground text-sm">{fmtDate(g.createdAt)}</TableCell>
+                      </TableRow>
                     )
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>

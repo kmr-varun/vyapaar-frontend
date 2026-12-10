@@ -6,6 +6,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Download } from 'lucide-react'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 
 const inr = (v: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v)
@@ -66,33 +69,33 @@ export default function AccountantPage() {
         <CardHeader className="pb-2">
           <CardTitle className="text-sm">GST Summary by Rate</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[600px]">
-            <thead className="border-b border-border">
-              <tr className="text-muted-foreground">
-                <th className="text-left pb-2">GST Rate</th>
-                <th className="text-right pb-2">Taxable Amount</th>
-                <th className="text-right pb-2">GST Collected</th>
-                <th className="text-right pb-2">Invoice Total</th>
-              </tr>
-            </thead>
-            <tbody>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">GST Rate</TableHead>
+                <TableHead className="text-right">Taxable Amount</TableHead>
+                <TableHead className="text-right">GST Collected</TableHead>
+                <TableHead className="text-right pr-4">Invoice Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {gstSummary.map(row => (
-                <tr key={row.rate} className="border-b border-border/50 last:border-0">
-                  <td className="py-2">{row.rate}</td>
-                  <td className="text-right">{row.taxable ? inr(row.taxable) : '—'}</td>
-                  <td className="text-right">{row.gst ? inr(row.gst) : '—'}</td>
-                  <td className="text-right font-medium">{row.total ? inr(row.total) : '—'}</td>
-                </tr>
+                <TableRow key={row.rate}>
+                  <TableCell className="pl-4">{row.rate}</TableCell>
+                  <TableCell className="text-right">{row.taxable ? inr(row.taxable) : '—'}</TableCell>
+                  <TableCell className="text-right">{row.gst ? inr(row.gst) : '—'}</TableCell>
+                  <TableCell className="text-right pr-4 font-medium">{row.total ? inr(row.total) : '—'}</TableCell>
+                </TableRow>
               ))}
-              <tr className="font-semibold border-t border-border">
-                <td className="pt-2">Total</td>
-                <td className="text-right pt-2">{inr(109000)}</td>
-                <td className="text-right pt-2">{inr(19620)}</td>
-                <td className="text-right pt-2">{inr(128620)}</td>
-              </tr>
-            </tbody>
-          </table>
+              <TableRow className="font-semibold hover:bg-transparent">
+                <TableCell className="pl-4">Total</TableCell>
+                <TableCell className="text-right">{inr(109000)}</TableCell>
+                <TableCell className="text-right">{inr(19620)}</TableCell>
+                <TableCell className="text-right pr-4">{inr(128620)}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 
@@ -102,30 +105,32 @@ export default function AccountantPage() {
           <CardTitle className="text-sm">Tax Invoices</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[600px]">
-              <thead className="border-b border-border bg-muted/40">
-                <tr>
-                  {['Invoice #', 'Date', 'Client', 'Order #', 'Gross', 'GST', 'Net (ex. GST)'].map(h => (
-                    <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground whitespace-nowrap">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {invoices.map(inv => (
-                  <tr key={inv.number} className="border-b border-border/50 hover:bg-muted/20">
-                    <td className="px-4 py-3 font-mono font-medium">{inv.number}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{inv.date}</td>
-                    <td className="px-4 py-3">{inv.client}</td>
-                    <td className="px-4 py-3">{inv.order}</td>
-                    <td className="px-4 py-3 text-right font-medium">{inr(inv.gross)}</td>
-                    <td className="px-4 py-3 text-right">{inr(inv.gst)}</td>
-                    <td className="px-4 py-3 text-right">{inr(inv.net)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">Invoice #</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Order #</TableHead>
+                <TableHead className="text-right">Gross</TableHead>
+                <TableHead className="text-right">GST</TableHead>
+                <TableHead className="text-right pr-4">Net (ex. GST)</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {invoices.map(inv => (
+                <TableRow key={inv.number}>
+                  <TableCell className="pl-4 font-mono font-medium">{inv.number}</TableCell>
+                  <TableCell className="whitespace-nowrap">{inv.date}</TableCell>
+                  <TableCell>{inv.client}</TableCell>
+                  <TableCell>{inv.order}</TableCell>
+                  <TableCell className="text-right font-medium">{inr(inv.gross)}</TableCell>
+                  <TableCell className="text-right">{inr(inv.gst)}</TableCell>
+                  <TableCell className="text-right pr-4">{inr(inv.net)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 
@@ -135,32 +140,34 @@ export default function AccountantPage() {
           <CardTitle className="text-sm">Payments Received</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[600px]">
-              <thead className="border-b border-border bg-muted/40">
-                <tr>
-                  {['Date', 'Order #', 'Client', 'Mode', 'Amount', 'UTR / Reference', 'Verified By'].map(h => (
-                    <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground whitespace-nowrap">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((p, i) => (
-                  <tr key={i} className="border-b border-border/50 hover:bg-muted/20">
-                    <td className="px-4 py-3 whitespace-nowrap">{p.date}</td>
-                    <td className="px-4 py-3">{p.order}</td>
-                    <td className="px-4 py-3">{p.client}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline" className="text-[10px] capitalize">{p.mode}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right font-medium">{inr(p.amount)}</td>
-                    <td className="px-4 py-3 font-mono text-muted-foreground">{p.utr}</td>
-                    <td className="px-4 py-3">{p.verifiedBy}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">Date</TableHead>
+                <TableHead>Order #</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Mode</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>UTR / Reference</TableHead>
+                <TableHead className="pr-4">Verified By</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {payments.map((p, i) => (
+                <TableRow key={i}>
+                  <TableCell className="pl-4 whitespace-nowrap">{p.date}</TableCell>
+                  <TableCell>{p.order}</TableCell>
+                  <TableCell>{p.client}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="text-[10px] capitalize">{p.mode}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right font-medium">{inr(p.amount)}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{p.utr}</TableCell>
+                  <TableCell className="pr-4">{p.verifiedBy}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

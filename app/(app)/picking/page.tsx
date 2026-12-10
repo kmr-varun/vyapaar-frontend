@@ -13,7 +13,6 @@ import {
 import type { PickList, CartonOpenRequest, RemainingDeclaration, Package } from '@/lib/types'
 import { mockVariants, mockLots, mockBins, mockFloors, mockOrders, mockUsers } from '@/lib/mock-data'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,6 +20,9 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 import { AlertTriangle, CheckCircle2, Package as PackageIcon, ClipboardList, Boxes } from 'lucide-react'
 
 function statusBadge(status: PickList['status']) {
@@ -83,58 +85,52 @@ function PickListsTab({ refresh }: { refresh: () => void }) {
   )
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-lg border border-border overflow-x-auto">
-        <table className="w-full text-sm min-w-[600px]">
-          <thead className="bg-muted/40">
-            <tr>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Order</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Floor</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Lines</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Created</th>
-              <th className="text-right px-4 py-3 font-medium text-muted-foreground">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lists.map(pl => {
-              const order = resolveOrder(pl.orderId)
-              const floor = resolveFloor(pl.floorId)
-              return (
-                <tr key={pl.id} className="border-t border-border hover:bg-muted/20">
-                  <td className="px-4 py-3 font-mono text-xs">{order?.number}</td>
-                  <td className="px-4 py-3">{floor?.name}</td>
-                  <td className="px-4 py-3">{statusBadge(pl.status)}</td>
-                  <td className="px-4 py-3">{pl.lines.length}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {format(new Date(pl.createdAt), 'd MMM, HH:mm')}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    {(pl.status === 'pending' || pl.status === 'in-progress') && (
-                      <Button
-                        size="sm"
-                        onClick={() => router.push(`/picking/${pl.id}`)}
-                      >
-                        {pl.status === 'pending' ? 'Start Picking' : 'Continue'}
-                      </Button>
-                    )}
-                    {pl.status === 'on-hold' && (
-                      <span className="text-xs text-destructive">On hold — sub-admin review needed</span>
-                    )}
-                    {pl.status === 'picked' && (
-                      <span className="flex items-center gap-1 justify-end text-xs text-green-500">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Done
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-
-    </div>
+    <Card className="overflow-hidden p-0">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="pl-4">Order</TableHead>
+            <TableHead>Floor</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="text-right">Lines</TableHead>
+            <TableHead>Created</TableHead>
+            <TableHead className="text-right pr-4">Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {lists.map(pl => {
+            const order = resolveOrder(pl.orderId)
+            const floor = resolveFloor(pl.floorId)
+            return (
+              <TableRow key={pl.id}>
+                <TableCell className="pl-4 font-mono text-xs font-medium">{order?.number}</TableCell>
+                <TableCell>{floor?.name}</TableCell>
+                <TableCell>{statusBadge(pl.status)}</TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">{pl.lines.length}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {format(new Date(pl.createdAt), 'd MMM, HH:mm')}
+                </TableCell>
+                <TableCell className="text-right pr-4">
+                  {(pl.status === 'pending' || pl.status === 'in-progress') && (
+                    <Button size="sm" onClick={() => router.push(`/picking/${pl.id}`)}>
+                      {pl.status === 'pending' ? 'Start Picking' : 'Continue'}
+                    </Button>
+                  )}
+                  {pl.status === 'on-hold' && (
+                    <span className="text-xs text-destructive font-medium">On hold</span>
+                  )}
+                  {pl.status === 'picked' && (
+                    <span className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Done
+                    </span>
+                  )}
+                </TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </Card>
   )
 }
 
@@ -192,22 +188,22 @@ function CartonRequestsTab() {
       <div>
         <h3 className="text-sm font-semibold mb-3">Carton Open Requests</h3>
         {pending.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">No pending requests</p>
+          <div className="py-10 text-center text-sm text-muted-foreground">No pending carton requests</div>
         ) : (
-          <div className="rounded-lg border border-border overflow-x-auto">
-            <table className="w-full text-sm min-w-[600px]">
-              <thead className="bg-muted/40">
-                <tr>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Order</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Variant</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Lot / Bin</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Packs Needed</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Requested by</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Date</th>
-                  {canApprove && <th className="text-right px-4 py-3 font-medium text-muted-foreground">Action</th>}
-                </tr>
-              </thead>
-              <tbody>
+          <Card className="overflow-hidden p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-4">Order</TableHead>
+                  <TableHead>Variant</TableHead>
+                  <TableHead>Lot / Bin</TableHead>
+                  <TableHead className="text-right">Packs</TableHead>
+                  <TableHead>Requested by</TableHead>
+                  <TableHead>Date</TableHead>
+                  {canApprove && <TableHead className="text-right pr-4">Action</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {pending.map(r => {
                   const variant = resolveVariant(r.variantId)
                   const lot = resolveLot(r.lotId)
@@ -215,41 +211,31 @@ function CartonRequestsTab() {
                   const order = resolveOrder(r.orderId)
                   const reqUser = resolveUser(r.requestedBy)
                   return (
-                    <tr key={r.id} className="border-t border-border hover:bg-muted/20">
-                      <td className="px-4 py-3 font-mono text-xs">{order?.number}</td>
-                      <td className="px-4 py-3">{variant?.flavour} {variant?.packSize}{variant?.packUnit}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{lot?.batch} / {bin?.code}</td>
-                      <td className="px-4 py-3">{r.packsNeeded}</td>
-                      <td className="px-4 py-3">{reqUser?.name}</td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">{format(new Date(r.createdAt), 'd MMM, HH:mm')}</td>
+                    <TableRow key={r.id}>
+                      <TableCell className="pl-4 font-mono text-xs font-medium">{order?.number}</TableCell>
+                      <TableCell className="text-sm">{variant?.flavour} {variant?.packSize}{variant?.packUnit}</TableCell>
+                      <TableCell className="font-mono text-xs text-muted-foreground">{lot?.batch} / {bin?.code}</TableCell>
+                      <TableCell className="text-right tabular-nums font-medium">{r.packsNeeded}</TableCell>
+                      <TableCell className="text-sm">{reqUser?.name}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{format(new Date(r.createdAt), 'd MMM, HH:mm')}</TableCell>
                       {canApprove && (
-                        <td className="px-4 py-3 text-right">
-                          <div className="flex gap-2 justify-end">
-                            <Button
-                              size="sm"
-                              className="bg-green-600 hover:bg-green-700 text-white"
-                              disabled={acting === r.id}
-                              onClick={() => approve(r.id)}
-                            >
-                              Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              disabled={acting === r.id}
-                              onClick={() => reject(r.id)}
-                            >
+                        <TableCell className="text-right pr-4">
+                          <div className="flex items-center gap-2 justify-end">
+                            <Button size="sm" variant="outline" className="h-7 text-xs text-destructive border-destructive/30 hover:bg-destructive/10" disabled={acting === r.id} onClick={() => reject(r.id)}>
                               Reject
                             </Button>
+                            <Button size="sm" className="h-7 text-xs bg-green-600 hover:bg-green-700 text-white" disabled={acting === r.id} onClick={() => approve(r.id)}>
+                              Approve
+                            </Button>
                           </div>
-                        </td>
+                        </TableCell>
                       )}
-                    </tr>
+                    </TableRow>
                   )
                 })}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </Card>
         )}
 
         {resolved.length > 0 && (

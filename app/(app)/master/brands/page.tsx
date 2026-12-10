@@ -1,34 +1,93 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { getBrands, updateBrand, deleteBrand } from '@/lib/services/brands'
 import { getUsers } from '@/lib/services/auth'
 import type { Brand } from '@/lib/types'
 import type { User } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
+import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Search, Package2, Pencil, Trash2 } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { ConfirmDialog } from '@/components/ui/alert-dialog'
+import {
+  Plus,
+  Search,
+  Package2,
+  Pencil,
+  Trash2,
+  MoreHorizontal,
+  Eye,
+  EyeOff,
+  ExternalLink,
+} from 'lucide-react'
 import { format } from 'date-fns'
 
 function fmtDate(iso?: string) {
   if (!iso) return '—'
-  try { return format(new Date(iso), 'dd MMM yyyy') } catch { return iso }
+  try {
+    return format(new Date(iso), 'dd MMM yyyy')
+  } catch {
+    return iso
+  }
 }
 
-function firstName(fullName: string) {
-  return fullName.split(' ')[0]
+function BrandAvatar({ brand }: { brand: Brand }) {
+  if (brand.logoUrl) {
+    return (
+      <div className="w-8 h-8 rounded-md border border-border overflow-hidden shrink-0 bg-muted">
+        <img src={brand.logoUrl} alt={brand.name} className="w-full h-full object-contain" />
+      </div>
+    )
+  }
+  return (
+    <div className="w-8 h-8 rounded-md border border-border bg-muted flex items-center justify-center shrink-0">
+      <Package2 className="w-3.5 h-3.5 text-muted-foreground" />
+    </div>
+  )
+}
+
+function SkeletonRow() {
+  return (
+    <TableRow>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <TableCell key={i}>
+          <div className="h-4 rounded bg-muted animate-pulse w-3/4" />
+        </TableCell>
+      ))}
+    </TableRow>
+  )
 }
 
 export default function BrandsPage() {
+  const router = useRouter()
   const [brands, setBrands] = useState<Brand[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('active')
+
+  // Confirm dialog state
+  const [deleteTarget, setDeleteTarget] = useState<Brand | null>(null)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -44,7 +103,9 @@ export default function BrandsPage() {
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+  }, [load])
 
   const userMap = Object.fromEntries(users.map(u => [u.id, u.name]))
 
@@ -55,123 +116,229 @@ export default function BrandsPage() {
     return true
   })
 
+  async function toggleActive(brand: Brand) {
+    setTogglingId(brand.id)
+    try {
+      await updateBrand(brand.id, { active: !brand.active })
+      await load()
+    } finally {
+      setTogglingId(null)
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return
+    await deleteBrand(deleteTarget.id)
+    await load()
+  }
+
+  const activeBrands = brands.filter(b => b.active).length
+
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-5">
+      {/* Page header */}
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Brands</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{brands.filter(b => b.active).length} active brands</p>
+          <h1 className="text-lg font-semibold">Brands</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {activeBrands} active · {brands.length} total
+          </p>
         </div>
-        <Link href="/master/brands/new">
-          <Button size="sm" className="gap-1.5">
-            <Plus className="w-4 h-4" /> Add Brand
+        <Button size="sm" onClick={() => router.push('/master/brands/new')} className="shrink-0">
+          <Plus className="w-4 h-4" />
+          Add Brand
+        </Button>
+      </div>
+
+      {/* Filter toolbar */}
+      <div className="flex items-center gap-2.5">
+        <div className="relative flex-1 max-w-xs">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+          <Input
+            placeholder="Search brands…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="pl-8 h-9 text-sm"
+          />
+        </div>
+        <Select
+          value={statusFilter}
+          onValueChange={v => v && setStatusFilter(v as typeof statusFilter)}
+        >
+          <SelectTrigger className="w-32 h-9 text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+          </SelectContent>
+        </Select>
+        {(search || statusFilter !== 'active') && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground h-9"
+            onClick={() => { setSearch(''); setStatusFilter('active') }}
+          >
+            Clear
           </Button>
-        </Link>
+        )}
+        <span className="ml-auto text-sm text-muted-foreground shrink-0">
+          {filtered.length} {filtered.length === 1 ? 'brand' : 'brands'}
+        </span>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="relative flex-1 min-w-48">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search brands…"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-          <Select value={statusFilter} onValueChange={v => { if (v) setStatusFilter(v as typeof statusFilter) }}>
-            <SelectTrigger className="w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
-            </SelectContent>
-          </Select>
+      {/* Table */}
+      {error ? (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-10 text-center">
+          <p className="text-sm text-destructive mb-3">{error}</p>
+          <Button variant="outline" size="sm" onClick={load}>Retry</Button>
         </div>
-
-        <div className="rounded-lg border border-border overflow-x-auto">
-          {loading ? (
-            <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">Loading…</div>
-          ) : error ? (
-            <div className="flex items-center justify-center h-32 text-destructive text-sm">{error}</div>
-          ) : (
-            <table className="w-full text-sm min-w-[700px]">
-              <thead className="bg-muted/40">
-                <tr>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Brand</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Website</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Last Updated</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Updated By</th>
-                  <th className="px-4 py-3 w-20 font-medium text-muted-foreground">Active</th>
-                  <th className="px-4 py-3 w-24 font-medium text-muted-foreground"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="text-center text-muted-foreground px-4 py-12 text-sm">
-                      {search ? 'No brands match your search.' : 'No brands yet. Add one to get started.'}
-                    </td>
-                  </tr>
-                ) : filtered.map(brand => (
-                  <tr key={brand.id} className={`border-t border-border hover:bg-muted/20 ${!brand.active ? 'opacity-50' : ''}`}>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded bg-muted flex items-center justify-center shrink-0 overflow-hidden">
-                          {brand.logoUrl ? (
-                            <img src={brand.logoUrl} alt={brand.name} className="w-full h-full object-contain" />
-                          ) : (
-                            <Package2 className="w-3.5 h-3.5 text-muted-foreground" />
-                          )}
-                        </div>
-                        <p className="font-medium">{brand.name}</p>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
+      ) : (
+        <Card className="overflow-hidden p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="w-10 pl-4" />
+                <TableHead>Brand</TableHead>
+                <TableHead>Website</TableHead>
+                <TableHead>Last Updated</TableHead>
+                <TableHead className="w-24">Status</TableHead>
+                <TableHead className="w-10 pr-4" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
+              ) : filtered.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={6} className="py-16 text-center">
+                    <div className="flex flex-col items-center gap-2">
+                      <Package2 className="w-8 h-8 text-muted-foreground/30" />
+                      <p className="text-sm text-muted-foreground">
+                        {search
+                          ? `No brands match "${search}"`
+                          : 'No brands yet. Add one to get started.'}
+                      </p>
+                      {search && (
+                        <Button variant="ghost" size="sm" onClick={() => setSearch('')}>
+                          Clear search
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filtered.map(brand => (
+                  <TableRow
+                    key={brand.id}
+                    className={!brand.active ? 'opacity-50' : undefined}
+                  >
+                    <TableCell className="pl-4">
+                      <BrandAvatar brand={brand} />
+                    </TableCell>
+                    <TableCell className="font-medium">{brand.name}</TableCell>
+                    <TableCell>
                       {brand.website ? (
-                        <a href={brand.website} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline truncate max-w-[160px] block">
-                          {brand.website.replace(/^https?:\/\//, '')}
-                        </a>
-                      ) : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground text-xs">{fmtDate(brand.updatedAt)}</td>
-                    <td className="px-4 py-3 text-muted-foreground text-xs">
-                      {brand.updatedBy ? (firstName(userMap[brand.updatedBy] ?? brand.updatedBy)) : '—'}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Switch
-                        checked={brand.active}
-                        onCheckedChange={async () => { await updateBrand(brand.id, { active: !brand.active }); await load() }}
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
-                        <Link href={`/master/brands/${brand.id}/edit`}>
-                          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                        </Link>
-                        <button
-                          className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
-                          onClick={async () => {
-                            if (!confirm(`Delete brand "${brand.name}"? This cannot be undone.`)) return
-                            try { await deleteBrand(brand.id); await load() } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Failed to delete.') }
-                          }}
+                        <a
+                          href={brand.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-[160px] truncate"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </div>
+                          {brand.website.replace(/^https?:\/\//, '')}
+                          <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />
+                        </a>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">{fmtDate(brand.updatedAt)}</div>
+                      {brand.updatedBy && userMap[brand.updatedBy] && (
+                        <div className="text-[11px] text-muted-foreground mt-0.5">
+                          {userMap[brand.updatedBy].split(' ')[0]}
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={brand.active ? 'default' : 'secondary'}
+                        className="text-[11px] font-medium"
+                      >
+                        {brand.active ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="pr-4">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              className="h-7 w-7 text-muted-foreground data-[state=open]:bg-muted"
+                            />
+                          }
+                        >
+                          <MoreHorizontal className="w-4 h-4" />
+                          <span className="sr-only">Actions</span>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-44">
+                          <DropdownMenuItem
+                            render={
+                              <a href={`/master/brands/${brand.id}/edit`} />
+                            }
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            Edit
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            disabled={togglingId === brand.id}
+                            onClick={() => toggleActive(brand)}
+                          >
+                            {brand.active ? (
+                              <>
+                                <EyeOff className="w-3.5 h-3.5" />
+                                Deactivate
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="w-3.5 h-3.5" />
+                                Activate
+                              </>
+                            )}
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => setDeleteTarget(brand)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      {/* Delete confirmation */}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={open => !open && setDeleteTarget(null)}
+        title={`Delete "${deleteTarget?.name}"?`}
+        description="This action cannot be undone. All data associated with this brand will be permanently removed."
+        confirmLabel="Delete Brand"
+        destructive
+        onConfirm={handleDelete}
+      />
     </div>
   )
 }

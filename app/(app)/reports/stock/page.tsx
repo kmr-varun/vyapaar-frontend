@@ -10,6 +10,9 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { Download, Search } from 'lucide-react'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 import type { StockDisplay } from '@/lib/types'
 
 const inr = (v: number) =>
@@ -106,50 +109,57 @@ export default function StockReportPage() {
       {/* Stock Table */}
       <Card>
         <CardContent className="p-0">
-          {loading ? (
-            <div className="flex justify-center py-12">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
-            </div>
-          ) : filtered.length === 0 ? (
-            <p className="text-center text-muted-foreground py-12 text-sm">No stock records found.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm min-w-[600px]">
-                <thead className="border-b border-border bg-muted/40">
-                  <tr>
-                    {['Variant', 'SKU', 'Bin', 'Sealed Cartons', 'Loose Packs', 'Reserved', 'Available', ...(can('view-cost-prices') ? ['Cost Valuation'] : [])].map(h => (
-                      <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground whitespace-nowrap">{h}</th>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">Variant</TableHead>
+                <TableHead>SKU</TableHead>
+                <TableHead>Bin</TableHead>
+                <TableHead className="text-right">Sealed Cartons</TableHead>
+                <TableHead className="text-right">Loose Packs</TableHead>
+                <TableHead className="text-right">Reserved</TableHead>
+                <TableHead className="text-right">Available</TableHead>
+                {can('view-cost-prices') && <TableHead className="text-right">Cost Valuation</TableHead>}
+                <TableHead className="pr-4">Expiry</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 6 }).map((_, i) => (
+                  <TableRow key={i}>
+                    {Array.from({ length: can('view-cost-prices') ? 9 : 8 }).map((_, j) => (
+                      <TableCell key={j}><div className="h-4 rounded bg-muted animate-pulse w-3/4" /></TableCell>
                     ))}
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">Expiry</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((row, i) => (
-                    <tr key={i} className="border-b border-border/50 hover:bg-muted/20">
-                      <td className="px-4 py-3">
-                        <p className="font-medium">{row.productName}</p>
-                        <p className="text-muted-foreground">{row.variantLabel}</p>
-                      </td>
-                      <td className="px-4 py-3 font-mono text-muted-foreground">{row.skuCode}</td>
-                      <td className="px-4 py-3 font-mono">{row.binCode}</td>
-                      <td className="px-4 py-3 text-right">{row.sealedCartons}</td>
-                      <td className="px-4 py-3 text-right">{row.loosePacks}</td>
-                      <td className="px-4 py-3 text-right text-muted-foreground">{row.reservedPacks}</td>
-                      <td className="px-4 py-3 text-right font-medium">{row.availablePacks}</td>
-                      {can('view-cost-prices') && (
-                        <td className="px-4 py-3 text-right">
-                          {inr((mockCostPerPack[row.variantId] ?? 2000) * (row.sealedCartons * row.unitsPerCarton + row.loosePacks))}
-                        </td>
-                      )}
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {row.nearestExpiry ?? '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  </TableRow>
+                ))
+              ) : filtered.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={can('view-cost-prices') ? 9 : 8} className="py-12 text-center text-sm text-muted-foreground">
+                    No stock records found.
+                  </TableCell>
+                </TableRow>
+              ) : filtered.map((row, i) => (
+                <TableRow key={i}>
+                  <TableCell className="pl-4">
+                    <div className="font-medium">{row.productName}</div>
+                    <div className="text-muted-foreground text-xs">{row.variantLabel}</div>
+                  </TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{row.skuCode}</TableCell>
+                  <TableCell className="font-mono text-xs">{row.binCode}</TableCell>
+                  <TableCell className="text-right tabular-nums">{row.sealedCartons}</TableCell>
+                  <TableCell className="text-right tabular-nums">{row.loosePacks}</TableCell>
+                  <TableCell className="text-right tabular-nums text-muted-foreground">{row.reservedPacks}</TableCell>
+                  <TableCell className="text-right tabular-nums font-medium">{row.availablePacks}</TableCell>
+                  {can('view-cost-prices') && (
+                    <TableCell className="text-right">
+                      {inr((mockCostPerPack[row.variantId] ?? 2000) * (row.sealedCartons * row.unitsPerCarton + row.loosePacks))}
+                    </TableCell>
+                  )}
+                  <TableCell className="pr-4 text-muted-foreground text-xs">{row.nearestExpiry ?? '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 

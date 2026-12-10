@@ -10,7 +10,10 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Boxes, AlertTriangle, Download, Search, CalendarClock, Package, Eye } from 'lucide-react'
+import { Boxes, AlertTriangle, Download, Search, CalendarClock, Package } from 'lucide-react'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import { format, differenceInDays } from 'date-fns'
 
@@ -173,85 +176,69 @@ export default function StockViewPage() {
         </div>
 
         {/* Table */}
-        <div className="rounded-lg border border-border overflow-x-auto">
-          <table className="w-full text-sm min-w-[600px]">
-            <thead className="bg-muted/40">
-              <tr>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">SKU Code</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">SKU Name</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Expiry</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Location</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">
-                  <div>Sealed Cartons</div>
-                </th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">Loose Packs</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">Reserved</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">Available</th>
-                <th className="px-4 py-3 w-16 font-medium text-muted-foreground"></th>
-              </tr>
-            </thead>
-            <tbody>
+        <Card className="overflow-hidden p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">SKU Code</TableHead>
+                <TableHead>SKU Name</TableHead>
+                <TableHead>Expiry</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead className="text-right">Sealed Cartons</TableHead>
+                <TableHead className="text-right">Loose Packs</TableHead>
+                <TableHead className="text-right">Reserved</TableHead>
+                <TableHead className="text-right pr-4">Available</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="text-center px-4 py-12 text-muted-foreground">No stock records found</td>
-                </tr>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={8} className="text-center py-16 text-muted-foreground">No stock records found</TableCell>
+                </TableRow>
               ) : filtered.map((s, i) => {
                 const expirySoon = s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 90
                 const lowStock = s.availablePacks <= 12 && s.availablePacks > 0
                 const outOfStock = s.availablePacks <= 0
                 return (
-                  <tr
+                  <TableRow
                     key={`${s.variantId}-${s.binId}-${i}`}
-                    className={cn('border-t border-border hover:bg-muted/20', outOfStock ? 'bg-destructive/5' : lowStock ? 'bg-amber-500/5' : '')}
+                    className={cn(outOfStock ? 'bg-destructive/5' : lowStock ? 'bg-amber-500/5' : '')}
                   >
-                    <td className="px-4 py-3 font-mono text-xs">{s.skuCode}</td>
-                    <td className="px-4 py-3">
-                      <div>
-                        <p className="text-sm font-medium">{s.variantLabel}</p>
-                        <p className="text-xs text-muted-foreground">{s.productName} · {s.brandName}</p>
-                      </div>
-                    </td>
-                    <td className={cn('px-4 py-3', expirySoon ? 'text-amber-500' : 'text-muted-foreground')}>
+                    <TableCell className="pl-4 font-mono text-xs">{s.skuCode}</TableCell>
+                    <TableCell>
+                      <p className="text-sm font-medium">{s.variantLabel}</p>
+                      <p className="text-xs text-muted-foreground">{s.productName} · {s.brandName}</p>
+                    </TableCell>
+                    <TableCell className={cn('text-xs', expirySoon ? 'text-amber-500' : 'text-muted-foreground')}>
                       <div className="flex items-center gap-1">
                         {s.nearestExpiry ? fmtDate(s.nearestExpiry) : '—'}
                         {expirySoon && <AlertTriangle className="w-3 h-3 shrink-0" />}
                       </div>
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell>
                       {s.unitName && unitFilter === 'all' && <p className="text-[10px] text-muted-foreground">{s.unitName}</p>}
                       <p className="text-xs font-medium">{s.binName || s.binCode}</p>
                       {s.binName && <p className="font-mono text-[10px] text-muted-foreground">{s.binCode}</p>}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div>
-                        <p>{s.sealedCartons}</p>
-                        {s.unitsPerCarton && <p className="text-[10px] text-muted-foreground">{s.unitsPerCarton} pcs/ctn</p>}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-right">{s.loosePacks}</td>
-                    <td className="px-4 py-3 text-right text-muted-foreground">{s.reservedPacks}</td>
-                    <td className="px-4 py-3 text-right">
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <p>{s.sealedCartons}</p>
+                      {s.unitsPerCarton && <p className="text-[10px] text-muted-foreground">{s.unitsPerCarton} pcs/ctn</p>}
+                    </TableCell>
+                    <TableCell className="text-right">{s.loosePacks}</TableCell>
+                    <TableCell className="text-right text-muted-foreground">{s.reservedPacks}</TableCell>
+                    <TableCell className="text-right pr-4">
                       <span className={cn('font-medium', outOfStock ? 'text-destructive' : lowStock ? 'text-amber-500' : '')}>
                         {s.availablePacks}
                       </span>
                       {outOfStock && <Badge variant="destructive" className="ml-1.5 text-[9px] h-4 px-1">Out</Badge>}
                       {lowStock && <Badge className="ml-1.5 text-[9px] h-4 px-1 bg-amber-500/20 text-amber-600 border-amber-500/30">Low</Badge>}
-                    </td>
-                    <td className="px-4 py-3">
-                      <button
-                        className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                        title="View SKU details"
-                        onClick={() => alert(`SKU: ${s.skuCode}\n${s.variantLabel}\nProduct: ${s.productName}\nBrand: ${s.brandName}\nLocation: ${s.binName ?? s.binCode}\nSealed: ${s.sealedCartons} ctn\nLoose: ${s.loosePacks}\nReserved: ${s.reservedPacks}\nAvailable: ${s.availablePacks}`)}
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       </div>
     </div>
   )

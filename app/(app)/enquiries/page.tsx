@@ -1,26 +1,31 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { getEnquiries } from '@/lib/services/enquiries'
 import type { Enquiry, EnquiryStatus } from '@/lib/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Search, Phone, ChevronRight } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Search, Phone, MoreHorizontal, Eye, Inbox } from 'lucide-react'
 
 const STATUS_LABELS: Record<EnquiryStatus, string> = {
-  new: 'New',
-  called: 'Called',
-  confirmed: 'Confirmed',
-  cancelled: 'Cancelled',
+  new: 'New', called: 'Called', confirmed: 'Confirmed', cancelled: 'Cancelled',
 }
 
-const STATUS_VARIANTS: Record<EnquiryStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  new: 'default',
-  called: 'secondary',
-  confirmed: 'outline',
-  cancelled: 'destructive',
+const STATUS_CLASS: Record<EnquiryStatus, string> = {
+  new:       'bg-blue-500/10 text-blue-600 border-blue-500/20',
+  called:    'bg-amber-500/10 text-amber-600 border-amber-500/20',
+  confirmed: 'bg-green-500/10 text-green-600 border-green-500/20',
+  cancelled: 'bg-muted text-muted-foreground border-border',
 }
 
 function relativeTime(iso: string): string {
@@ -32,7 +37,18 @@ function relativeTime(iso: string): string {
   return `${Math.floor(h / 24)}d ago`
 }
 
+function SkeletonRow() {
+  return (
+    <TableRow>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <TableCell key={i}><div className="h-4 rounded bg-muted animate-pulse w-3/4" /></TableCell>
+      ))}
+    </TableRow>
+  )
+}
+
 export default function EnquiriesPage() {
+  const router = useRouter()
   const [enquiries, setEnquiries] = useState<Enquiry[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -50,141 +66,143 @@ export default function EnquiriesPage() {
     if (statusFilter !== 'all' && e.status !== statusFilter) return false
     if (search) {
       const q = search.toLowerCase()
-      return (
-        e.contactName.toLowerCase().includes(q) ||
-        e.mobile.includes(search) ||
-        e.businessName?.toLowerCase().includes(q) ||
-        e.number.toLowerCase().includes(q)
-      )
+      return e.contactName.toLowerCase().includes(q) || e.mobile.includes(search) ||
+        (e.businessName?.toLowerCase().includes(q) ?? false) || e.number.toLowerCase().includes(q)
     }
     return true
   })
 
   const counts = enquiries.reduce((acc, e) => {
-    acc[e.status] = (acc[e.status] ?? 0) + 1
-    return acc
+    acc[e.status] = (acc[e.status] ?? 0) + 1; return acc
   }, {} as Record<EnquiryStatus, number>)
 
+  const newCount = counts['new'] ?? 0
+
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-5">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Enquiries</h1>
+          <h1 className="text-lg font-semibold">Enquiries</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Catalog checkouts awaiting confirmation
+            {newCount > 0 ? `${newCount} new · ` : ''}{enquiries.length} total
           </p>
         </div>
       </div>
 
-      {/* Status filter chips */}
-      <div className="flex gap-2 flex-wrap">
-        <button
-          onClick={() => setStatusFilter('all')}
-          className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-            statusFilter === 'all'
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          All ({enquiries.length})
-        </button>
-        {(['new', 'called', 'confirmed', 'cancelled'] as EnquiryStatus[]).map(s => (
+      {/* Filter toolbar */}
+      <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="relative flex-1 max-w-xs">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+          <Input placeholder="Name, mobile, # …" value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-9 text-sm" />
+        </div>
+        {/* Status filter chips */}
+        <div className="flex items-center gap-1.5">
           <button
-            key={s}
-            onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-              statusFilter === s
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground hover:text-foreground'
-            }`}
+            onClick={() => setStatusFilter('all')}
+            className={`h-9 px-3 rounded-md text-xs font-medium transition-colors border ${statusFilter === 'all' ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:text-foreground hover:bg-muted'}`}
           >
-            {STATUS_LABELS[s]} ({counts[s] ?? 0})
+            All ({enquiries.length})
           </button>
-        ))}
+          {(['new', 'called', 'confirmed', 'cancelled'] as EnquiryStatus[]).map(s => (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`h-9 px-3 rounded-md text-xs font-medium transition-colors border ${statusFilter === s ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:text-foreground hover:bg-muted'}`}
+            >
+              {STATUS_LABELS[s]} ({counts[s] ?? 0})
+            </button>
+          ))}
+        </div>
+        <span className="ml-auto text-sm text-muted-foreground shrink-0">
+          {filtered.length} {filtered.length === 1 ? 'enquiry' : 'enquiries'}
+        </span>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          placeholder="Search by name, mobile, or #…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="pl-9"
-        />
-      </div>
-
-      <div className="rounded-lg border border-border overflow-x-auto">
-        {loading ? (
-          <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">Loading…</div>
-        ) : filtered.length === 0 ? (
-          <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
-            No enquiries found.
-          </div>
-        ) : (
-          <table className="w-full text-sm min-w-[640px]">
-            <thead className="bg-muted/40">
-              <tr>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Enquiry</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Contact</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Items</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Payment</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Received</th>
-                <th className="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(enq => (
-                <tr key={enq.id} className="border-t border-border hover:bg-muted/20">
-                  <td className="px-4 py-3">
-                    <p className="font-medium font-mono text-xs">{enq.number}</p>
-                    {enq.businessName && (
-                      <p className="text-xs text-muted-foreground mt-0.5">{enq.businessName}</p>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-medium">{enq.contactName}</p>
-                    <a
-                      href={`tel:${enq.mobile}`}
-                      className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-0.5"
-                    >
-                      <Phone className="w-3 h-3" /> {enq.mobile}
-                    </a>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="text-sm">{enq.lines.length} line{enq.lines.length !== 1 ? 's' : ''}</span>
-                    <p className="text-xs text-muted-foreground">
-                      {enq.lines.reduce((s, l) => s + l.quantity, 0)} packs total
-                    </p>
-                  </td>
-                  <td className="px-4 py-3">
-                    {enq.paymentType ? (
-                      <Badge variant="outline" className="text-xs capitalize">{enq.paymentType}</Badge>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge variant={STATUS_VARIANTS[enq.status]} className="text-xs">
-                      {STATUS_LABELS[enq.status]}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {relativeTime(enq.createdAt)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link href={`/enquiries/${enq.id}`}>
-                      <Button size="sm" variant="ghost" className="gap-1 h-7 px-2 text-xs">
-                        Process <ChevronRight className="w-3.5 h-3.5" />
-                      </Button>
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <Card className="overflow-hidden p-0">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="pl-4">Enquiry #</TableHead>
+              <TableHead>Contact</TableHead>
+              <TableHead className="text-right">Items</TableHead>
+              <TableHead>Payment Type</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Received</TableHead>
+              <TableHead className="w-10 pr-4" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
+            ) : filtered.length === 0 ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={7} className="py-16 text-center">
+                  <div className="flex flex-col items-center gap-2">
+                    <Inbox className="w-8 h-8 text-muted-foreground/25" />
+                    <p className="text-sm text-muted-foreground">No enquiries found</p>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : filtered.map(enq => (
+              <TableRow
+                key={enq.id}
+                className="cursor-pointer"
+                onClick={() => router.push(`/enquiries/${enq.id}`)}
+              >
+                <TableCell className="pl-4">
+                  <div className="font-mono text-xs font-medium">{enq.number}</div>
+                  {enq.businessName && (
+                    <div className="text-[11px] text-muted-foreground mt-0.5">{enq.businessName}</div>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <div className="font-medium text-sm">{enq.contactName}</div>
+                  <a href={`tel:${enq.mobile}`} className="inline-flex items-center gap-1 text-[11px] text-primary mt-0.5" onClick={e => e.stopPropagation()}>
+                    <Phone className="w-3 h-3" /> {enq.mobile}
+                  </a>
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="tabular-nums text-sm">{enq.lines.length}</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {enq.lines.reduce((s, l) => s + l.quantity, 0)} packs
+                  </div>
+                </TableCell>
+                <TableCell>
+                  {enq.paymentType ? (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full border bg-muted text-muted-foreground capitalize font-medium">
+                      {enq.paymentType}
+                    </span>
+                  ) : <span className="text-muted-foreground text-sm">—</span>}
+                </TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${STATUS_CLASS[enq.status]}`}>
+                    {STATUS_LABELS[enq.status]}
+                  </span>
+                </TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {relativeTime(enq.createdAt)}
+                </TableCell>
+                <TableCell className="pr-4" onClick={e => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="h-7 w-7 text-muted-foreground" />}>
+                      <MoreHorizontal className="w-4 h-4" />
+                      <span className="sr-only">Actions</span>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuItem render={<a href={`/enquiries/${enq.id}`} />}>
+                        <Eye className="w-3.5 h-3.5" /> Process
+                      </DropdownMenuItem>
+                      <DropdownMenuItem render={<a href={`tel:${enq.mobile}`} />}>
+                        <Phone className="w-3.5 h-3.5" /> Call Client
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
     </div>
   )
 }

@@ -1,19 +1,25 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
 import { getUsers, updateUser, resetUserPassword } from '@/lib/services/auth'
 import { getUnits } from '@/lib/services/warehouse'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
-import { Switch } from '@/components/ui/switch'
-import { Plus, Search, KeyRound, Pencil } from 'lucide-react'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Plus, Search, KeyRound, Pencil, MoreHorizontal, UserCheck, UserX, Users, X } from 'lucide-react'
 import type { User, UserRole, Unit } from '@/lib/types'
 
 const roleLabels: Record<UserRole, string> = {
@@ -25,13 +31,23 @@ const roleLabels: Record<UserRole, string> = {
   'accountant': 'Accountant',
 }
 
-const roleColors: Record<UserRole, string> = {
-  'admin': 'bg-primary/10 text-primary',
-  'sub-admin': 'bg-blue-500/10 text-blue-500',
-  'floor-manager': 'bg-emerald-500/10 text-emerald-500',
-  'delivery-manager': 'bg-amber-500/10 text-amber-500',
-  'delivery-team': 'bg-orange-500/10 text-orange-500',
-  'accountant': 'bg-purple-500/10 text-purple-500',
+const roleBadgeClass: Record<UserRole, string> = {
+  'admin': 'bg-primary/10 text-primary border-primary/20',
+  'sub-admin': 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+  'floor-manager': 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+  'delivery-manager': 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+  'delivery-team': 'bg-orange-500/10 text-orange-600 border-orange-500/20',
+  'accountant': 'bg-purple-500/10 text-purple-600 border-purple-500/20',
+}
+
+function SkeletonRow() {
+  return (
+    <TableRow>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <TableCell key={i}><div className="h-4 rounded bg-muted animate-pulse w-3/4" /></TableCell>
+      ))}
+    </TableRow>
+  )
 }
 
 export default function UsersPage() {
@@ -40,12 +56,18 @@ export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([])
   const [units, setUnits] = useState<Unit[]>([])
   const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all')
   const [loading, setLoading] = useState(true)
-  const [resetOpen, setResetOpen] = useState<User | null>(null)
-  const [resetPassword, setResetPassword] = useState('')
+
+  // Edit dialog
   const [editOpen, setEditOpen] = useState<User | null>(null)
   const [editForm, setEditForm] = useState({ name: '', mobile: '' })
-  const [saving, setSaving] = useState(false)
+  const [editSaving, setEditSaving] = useState(false)
+
+  // Reset password dialog
+  const [resetOpen, setResetOpen] = useState<User | null>(null)
+  const [resetPassword, setResetPassword] = useState('')
+  const [resetSaving, setResetSaving] = useState(false)
 
   useEffect(() => {
     if (!hasRole('admin', 'sub-admin')) { router.replace('/dashboard'); return }
@@ -54,11 +76,18 @@ export default function UsersPage() {
     }).finally(() => setLoading(false))
   }, [hasRole, router])
 
-  const filtered = users.filter(u =>
-    u.name.toLowerCase().includes(search.toLowerCase()) ||
-    u.userCode.toLowerCase().includes(search.toLowerCase()) ||
-    u.mobile.includes(search)
-  )
+  const filtered = users.filter(u => {
+    if (roleFilter !== 'all' && u.role !== roleFilter) return false
+    if (search) {
+      const q = search.toLowerCase()
+      return u.name.toLowerCase().includes(q) ||
+        u.userCode.toLowerCase().includes(q) ||
+        u.mobile.includes(search)
+    }
+    return true
+  })
+
+  const hasFilters = search || roleFilter !== 'all'
 
   async function handleToggle(u: User) {
     const updated = await updateUser(u.id, { status: u.status === 'active' ? 'disabled' : 'active' })
@@ -67,118 +96,150 @@ export default function UsersPage() {
 
   async function handleEditUser() {
     if (!editOpen || !editForm.name) return
-    setSaving(true)
+    setEditSaving(true)
     try {
       const updated = await updateUser(editOpen.id, { name: editForm.name, mobile: editForm.mobile })
       setUsers(us => us.map(x => x.id === updated.id ? updated : x))
       setEditOpen(null)
-    } finally {
-      setSaving(false)
-    }
+    } finally { setEditSaving(false) }
   }
 
   async function handleResetPassword() {
     if (!resetOpen || !resetPassword) return
-    setSaving(true)
+    setResetSaving(true)
     try {
       await resetUserPassword(resetOpen.id, resetPassword)
       setResetOpen(null)
       setResetPassword('')
-    } finally {
-      setSaving(false)
-    }
+    } finally { setResetSaving(false) }
   }
 
+  const activeCount = users.filter(u => u.status === 'active').length
+
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-5">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">User Management</h1>
-          <p className="text-sm text-muted-foreground">Manage staff accounts and permissions</p>
+          <h1 className="text-lg font-semibold">Users</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {activeCount} active · {users.length} total
+          </p>
         </div>
-        <Link href="/users/new">
-          <Button size="sm">
-            <Plus className="w-4 h-4 mr-2" /> Add User
+        <Button size="sm" onClick={() => router.push('/users/new')} className="shrink-0">
+          <Plus className="w-4 h-4" /> Add User
+        </Button>
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        <div className="relative flex-1 max-w-xs">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+          <Input placeholder="Name, code, mobile…" value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-9 text-sm" />
+        </div>
+        <Select value={roleFilter} onValueChange={v => v && setRoleFilter(v as typeof roleFilter)}>
+          <SelectTrigger className="w-44 h-9 text-sm"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All roles</SelectItem>
+            {(Object.entries(roleLabels) as [UserRole, string][]).map(([role, label]) => (
+              <SelectItem key={role} value={role}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {hasFilters && (
+          <Button variant="ghost" size="sm" className="text-muted-foreground h-9 gap-1" onClick={() => { setSearch(''); setRoleFilter('all') }}>
+            <X className="w-3.5 h-3.5" /> Clear
           </Button>
-        </Link>
+        )}
+        <span className="ml-auto text-sm text-muted-foreground shrink-0">
+          {filtered.length} {filtered.length === 1 ? 'user' : 'users'}
+        </span>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-        <Input placeholder="Search users…" value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-8 text-sm" />
-      </div>
-
-      <Card>
-        <CardContent className="p-0">
-          {loading ? (
-            <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" /></div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm min-w-[600px]">
-                <thead className="border-b border-border bg-muted/40">
-                  <tr>
-                    {['User Code', 'Name', 'Mobile', 'Role', 'Unit', 'Status', 'Actions'].map(h => (
-                      <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground whitespace-nowrap">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map(u => {
-                    const unit = units.find(un => un.id === u.unitId)
-                    return (
-                      <tr key={u.id} className="border-b border-border/50 hover:bg-muted/20">
-                        <td className="px-4 py-3 font-mono font-medium">{u.userCode}</td>
-                        <td className="px-4 py-3 font-medium">{u.name}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{u.mobile}</td>
-                        <td className="px-4 py-3">
-                          <Badge className={`text-[10px] ${roleColors[u.role]}`}>{roleLabels[u.role]}</Badge>
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground">{unit?.name ?? '—'}</td>
-                        <td className="px-4 py-3">
-                          <Badge variant={u.status === 'active' ? 'default' : 'secondary'} className="text-[10px] capitalize">
-                            {u.status}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <Switch
-                              checked={u.status === 'active'}
-                              onCheckedChange={() => handleToggle(u)}
-                              disabled={u.id === currentUser?.id}
-                            />
-                            <Button
-                              variant="ghost" size="sm"
-                              className="h-6 px-2 text-[10px]"
-                              onClick={() => { setEditOpen(u); setEditForm({ name: u.name, mobile: u.mobile }) }}
-                            >
-                              <Pencil className="w-3 h-3 mr-1" /> Edit
-                            </Button>
-                            <Button
-                              variant="ghost" size="sm"
-                              className="h-6 px-2 text-[10px]"
-                              onClick={() => setResetOpen(u)}
-                            >
-                              <KeyRound className="w-3 h-3 mr-1" /> Reset
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
+      <Card className="overflow-hidden p-0">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="pl-4">User Code</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>Mobile</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Unit</TableHead>
+              <TableHead className="w-24">Status</TableHead>
+              <TableHead className="w-10 pr-4" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
+            ) : filtered.length === 0 ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={7} className="py-16 text-center">
+                  <div className="flex flex-col items-center gap-2">
+                    <Users className="w-8 h-8 text-muted-foreground/25" />
+                    <p className="text-sm text-muted-foreground">
+                      {hasFilters ? 'No users match your filters.' : 'No users yet.'}
+                    </p>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : filtered.map(u => {
+              const unit = units.find(un => un.id === u.unitId)
+              const isSelf = u.id === currentUser?.id
+              return (
+                <TableRow key={u.id} className={u.status !== 'active' ? 'opacity-60' : undefined}>
+                  <TableCell className="pl-4 font-mono text-xs font-medium">{u.userCode}</TableCell>
+                  <TableCell className="font-medium">{u.name}</TableCell>
+                  <TableCell className="text-muted-foreground font-mono text-xs">{u.mobile}</TableCell>
+                  <TableCell>
+                    <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium border ${roleBadgeClass[u.role]}`}>
+                      {roleLabels[u.role]}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-sm">{unit?.name ?? '—'}</TableCell>
+                  <TableCell>
+                    <Badge variant={u.status === 'active' ? 'default' : 'secondary'} className="text-[11px] capitalize">
+                      {u.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="pr-4">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="h-7 w-7 text-muted-foreground" />}>
+                        <MoreHorizontal className="w-4 h-4" />
+                        <span className="sr-only">Actions</span>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem onClick={() => { setEditOpen(u); setEditForm({ name: u.name, mobile: u.mobile }) }}>
+                          <Pencil className="w-3.5 h-3.5" /> Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setResetOpen(u)}>
+                          <KeyRound className="w-3.5 h-3.5" /> Reset Password
+                        </DropdownMenuItem>
+                        {!isSelf && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => handleToggle(u)}>
+                              {u.status === 'active'
+                                ? <><UserX className="w-3.5 h-3.5" /> Disable</>
+                                : <><UserCheck className="w-3.5 h-3.5" /> Enable</>}
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
       </Card>
 
       {/* Edit User Dialog */}
       <Dialog open={!!editOpen} onOpenChange={() => setEditOpen(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Edit User — {editOpen?.userCode}</DialogTitle>
+            <DialogTitle>Edit {editOpen?.userCode}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 py-2">
+          <div className="space-y-3 py-1">
             <div className="space-y-1.5">
               <Label className="text-xs">Full name</Label>
               <Input value={editForm.name} onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))} />
@@ -190,8 +251,8 @@ export default function UsersPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancel</Button>
-            <Button size="sm" onClick={handleEditUser} disabled={saving || !editForm.name}>
-              {saving ? 'Saving…' : 'Save Changes'}
+            <Button size="sm" onClick={handleEditUser} disabled={editSaving || !editForm.name}>
+              {editSaving ? 'Saving…' : 'Save'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -199,21 +260,21 @@ export default function UsersPage() {
 
       {/* Reset Password Dialog */}
       <Dialog open={!!resetOpen} onOpenChange={() => { setResetOpen(null); setResetPassword('') }}>
-        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Reset Password — {resetOpen?.name}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 py-2">
+          <div className="space-y-3 py-1">
             <div className="space-y-1.5">
               <Label className="text-xs">New Password</Label>
-              <Input type="password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} />
+              <Input type="password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} autoComplete="new-password" />
             </div>
-            <p className="text-xs text-muted-foreground">The user will be required to change this password on next login.</p>
+            <p className="text-xs text-muted-foreground">The user must change this password on next login.</p>
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setResetOpen(null)}>Cancel</Button>
-            <Button size="sm" onClick={handleResetPassword} disabled={saving || !resetPassword}>
-              {saving ? 'Resetting…' : 'Reset Password'}
+            <Button size="sm" onClick={handleResetPassword} disabled={resetSaving || !resetPassword}>
+              {resetSaving ? 'Resetting…' : 'Reset'}
             </Button>
           </DialogFooter>
         </DialogContent>

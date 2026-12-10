@@ -6,6 +6,9 @@ import { useAuth } from '@/lib/auth-context'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Download } from 'lucide-react'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 
 const inr = (v: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v)
@@ -64,35 +67,38 @@ export default function MarginsReportPage() {
           <CardTitle className="text-sm">Line-level Margins</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[600px]">
-              <thead className="border-b border-border bg-muted/40">
-                <tr>
-                  {['Order #', 'Client', 'Variant', 'Qty', 'Revenue', 'Cost', 'Margin', 'Margin %'].map(h => (
-                    <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground whitespace-nowrap">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {marginRows.map((row, i) => (
-                  <tr key={i} className="border-b border-border/50 hover:bg-muted/20">
-                    <td className="px-4 py-3 font-medium">{row.order}</td>
-                    <td className="px-4 py-3">{row.client}</td>
-                    <td className="px-4 py-3">{row.variant}</td>
-                    <td className="px-4 py-3 text-right">{row.qty}</td>
-                    <td className="px-4 py-3 text-right">{inr(row.revenue)}</td>
-                    <td className="px-4 py-3 text-right">{inr(row.cost)}</td>
-                    <td className="px-4 py-3 text-right font-medium text-emerald-500">{inr(row.margin)}</td>
-                    <td className="px-4 py-3 text-right">
-                      <span className={row.pct >= 20 ? 'text-emerald-500' : 'text-amber-500'}>
-                        {row.pct}%
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">Order #</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Variant</TableHead>
+                <TableHead className="text-right">Qty</TableHead>
+                <TableHead className="text-right">Revenue</TableHead>
+                <TableHead className="text-right">Cost</TableHead>
+                <TableHead className="text-right">Margin</TableHead>
+                <TableHead className="text-right pr-4">Margin %</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {marginRows.map((row, i) => (
+                <TableRow key={i}>
+                  <TableCell className="pl-4 font-medium">{row.order}</TableCell>
+                  <TableCell>{row.client}</TableCell>
+                  <TableCell>{row.variant}</TableCell>
+                  <TableCell className="text-right tabular-nums">{row.qty}</TableCell>
+                  <TableCell className="text-right">{inr(row.revenue)}</TableCell>
+                  <TableCell className="text-right">{inr(row.cost)}</TableCell>
+                  <TableCell className="text-right font-medium text-emerald-500">{inr(row.margin)}</TableCell>
+                  <TableCell className="text-right pr-4">
+                    <span className={row.pct >= 20 ? 'text-emerald-500' : 'text-amber-500'}>
+                      {row.pct}%
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

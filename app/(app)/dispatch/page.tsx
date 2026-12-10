@@ -11,11 +11,13 @@ import { getOrders } from '@/lib/services/orders'
 import type { Delivery, Order, DeliveryMode } from '@/lib/types'
 import { mockUsers, mockClients } from '@/lib/mock-data'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 import { Truck, MapPin, Phone, CheckCircle2, Package } from 'lucide-react'
 
 function resolveClient(clientId: string) {
@@ -71,35 +73,32 @@ function ReadyForDispatchTab({ onDispatched }: { onDispatched: () => void }) {
   }
 
   return (
-    <div className="rounded-lg border border-border overflow-x-auto">
-      <table className="w-full text-sm min-w-[600px]">
-        <thead className="bg-muted/40">
-          <tr>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Order</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Client</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Delivery Address</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Mode</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Rider</th>
-            <th className="text-right px-4 py-3 font-medium text-muted-foreground">Action</th>
-          </tr>
-        </thead>
-        <tbody>
+    <Card className="overflow-hidden p-0">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="pl-4">Order</TableHead>
+            <TableHead>Client</TableHead>
+            <TableHead>Delivery Address</TableHead>
+            <TableHead>Mode</TableHead>
+            <TableHead>Rider</TableHead>
+            <TableHead className="text-right pr-4">Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {orders.map(o => {
             const client = resolveClient(o.clientId)
             const mode = modes[o.id] ?? 'delivery-team'
             return (
-              <tr key={o.id} className="border-t border-border hover:bg-muted/20">
-                <td className="px-4 py-3 font-mono text-xs">{o.number}</td>
-                <td className="px-4 py-3">
+              <TableRow key={o.id}>
+                <TableCell className="pl-4 font-mono text-xs font-medium">{o.number}</TableCell>
+                <TableCell>
                   <p className="font-medium">{client?.businessName}</p>
                   <p className="text-xs text-muted-foreground">{client?.contactName}</p>
-                </td>
-                <td className="px-4 py-3 max-w-48 truncate">{o.deliveryAddress ?? client?.billingAddress}</td>
-                <td className="px-4 py-3">
-                  <Select
-                    value={mode}
-                    onValueChange={v => setModes(prev => ({ ...prev, [o.id]: v as DeliveryMode }))}
-                  >
+                </TableCell>
+                <TableCell className="max-w-48 truncate text-sm text-muted-foreground">{o.deliveryAddress ?? client?.billingAddress}</TableCell>
+                <TableCell>
+                  <Select value={mode} onValueChange={v => setModes(prev => ({ ...prev, [o.id]: v as DeliveryMode }))}>
                     <SelectTrigger className="h-8 w-36 text-xs">
                       <SelectValue>{(val: string) => ({ 'delivery-team': 'Delivery Team', 'self-delivery': 'Self Delivery' }[val] ?? val)}</SelectValue>
                     </SelectTrigger>
@@ -108,42 +107,36 @@ function ReadyForDispatchTab({ onDispatched }: { onDispatched: () => void }) {
                       <SelectItem value="self-delivery">Self Delivery</SelectItem>
                     </SelectContent>
                   </Select>
-                </td>
-                <td className="px-4 py-3">
+                </TableCell>
+                <TableCell>
                   {mode === 'delivery-team' ? (
-                    <Select
-                      value={riderAssign[o.id] ?? ''}
-                      onValueChange={v => setRiderAssign(prev => ({ ...prev, [o.id]: v ?? '' }))}
-                    >
+                    <Select value={riderAssign[o.id] ?? ''} onValueChange={v => setRiderAssign(prev => ({ ...prev, [o.id]: v ?? '' }))}>
                       <SelectTrigger className="h-8 w-36 text-xs">
                         <SelectValue>{(val: string) => val ? (riders.find(r => r.id === val)?.name ?? val) : 'Assign rider'}</SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        {riders.map(r => (
-                          <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
-                        ))}
+                        {riders.map(r => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   ) : (
                     <span className="text-xs text-muted-foreground">—</span>
                   )}
-                </td>
-                <td className="px-4 py-3 text-right">
+                </TableCell>
+                <TableCell className="text-right pr-4">
                   <Button
                     size="sm"
                     disabled={dispatching === o.id || (mode === 'delivery-team' && !riderAssign[o.id])}
                     onClick={() => handleDispatch(o.id)}
-                    className="py-3"
                   >
                     {dispatching === o.id ? 'Dispatching…' : 'Dispatch'}
                   </Button>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )
           })}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </Card>
   )
 }
 
@@ -326,38 +319,36 @@ function DeliveryHistoryTab() {
   }
 
   return (
-    <div className="rounded-lg border border-border overflow-x-auto">
-      <table className="w-full text-sm min-w-[600px]">
-        <thead className="bg-muted/40">
-          <tr>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Order</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Client</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Mode</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Rider</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Proof</th>
-            <th className="text-left px-4 py-3 font-medium text-muted-foreground">Delivered At</th>
-          </tr>
-        </thead>
-        <tbody>
+    <Card className="overflow-hidden p-0">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="pl-4">Order</TableHead>
+            <TableHead>Client</TableHead>
+            <TableHead>Mode</TableHead>
+            <TableHead>Rider</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Proof</TableHead>
+            <TableHead className="pr-4">Delivered At</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {deliveries.map(d => {
             const order = orders.find(o => o.id === d.orderId)
             const client = order ? resolveClient(order.clientId) : null
             const rider = d.riderId ? resolveUser(d.riderId) : null
             return (
-              <tr key={d.id} className="border-t border-border hover:bg-muted/20">
-                <td className="px-4 py-3 font-mono text-xs">{order?.number ?? '—'}</td>
-                <td className="px-4 py-3">{client?.businessName ?? '—'}</td>
-                <td className="px-4 py-3">
-                  <span className="text-xs capitalize">{d.mode.replace('-', ' ')}</span>
-                </td>
-                <td className="px-4 py-3">{rider?.name ?? '—'}</td>
-                <td className="px-4 py-3">
-                  <Badge className={d.status === 'delivered' ? 'bg-green-500/15 text-green-500' : 'bg-destructive/15 text-destructive'}>
+              <TableRow key={d.id}>
+                <TableCell className="pl-4 font-mono text-xs font-medium">{order?.number ?? '—'}</TableCell>
+                <TableCell className="font-medium">{client?.businessName ?? '—'}</TableCell>
+                <TableCell className="text-xs capitalize text-muted-foreground">{d.mode.replace('-', ' ')}</TableCell>
+                <TableCell className="text-sm">{rider?.name ?? '—'}</TableCell>
+                <TableCell>
+                  <Badge className={d.status === 'delivered' ? 'bg-green-500/10 text-green-600 border border-green-500/20' : 'bg-destructive/10 text-destructive border border-destructive/20'}>
                     {d.status}
                   </Badge>
-                </td>
-                <td className="px-4 py-3">
+                </TableCell>
+                <TableCell>
                   {d.proofType === 'otp' ? (
                     <span className="text-xs text-muted-foreground">OTP</span>
                   ) : d.proofType === 'photo' ? (
@@ -365,16 +356,16 @@ function DeliveryHistoryTab() {
                   ) : d.failureReason ? (
                     <span className="text-xs text-destructive">{d.failureReason}</span>
                   ) : '—'}
-                </td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">
+                </TableCell>
+                <TableCell className="pr-4 text-xs text-muted-foreground">
                   {d.deliveredAt ? format(new Date(d.deliveredAt), 'd MMM, HH:mm') : '—'}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )
           })}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </Card>
   )
 }
 

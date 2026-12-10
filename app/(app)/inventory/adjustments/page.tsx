@@ -13,6 +13,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Plus, CheckCircle2, XCircle } from 'lucide-react'
 import { format } from 'date-fns'
+import { Card } from '@/components/ui/card'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
 
 function fmtDate(d: string) { try { return format(new Date(d), 'dd MMM yyyy') } catch { return d } }
 
@@ -64,45 +68,47 @@ export default function AdjustmentsPage() {
 
   function AdjustmentTable({ data }: { data: StockAdjustment[] }) {
     return (
-      <div className="rounded-lg border border-border overflow-x-auto">
-        <table className="w-full text-sm min-w-[600px]">
-          <thead className="bg-muted/40">
-            <tr>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Variant</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Bin</th>
-              <th className="text-right px-4 py-3 font-medium text-muted-foreground">Qty Change</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Reason</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Requested By</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Date</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-              {canApprove && <th className="text-left px-4 py-3 font-medium text-muted-foreground">Actions</th>}
-            </tr>
-          </thead>
-          <tbody>
+      <Card className="overflow-hidden p-0">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="pl-4">Variant</TableHead>
+              <TableHead>Bin</TableHead>
+              <TableHead className="text-right">Qty Change</TableHead>
+              <TableHead>Reason</TableHead>
+              <TableHead>Requested By</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead>Status</TableHead>
+              {canApprove && <TableHead className="pr-4">Actions</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {data.length === 0 ? (
-              <tr><td colSpan={canApprove ? 8 : 7} className="text-center px-4 py-8 text-muted-foreground">No adjustments</td></tr>
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={canApprove ? 8 : 7} className="text-center py-16 text-muted-foreground">No adjustments</TableCell>
+              </TableRow>
             ) : data.map(a => {
               const variant = variants.find(v => v.id === a.variantId)
               const bin = bins.find(b => b.id === a.binId)
               const cfg = statusConfig[a.status] ?? {}
               return (
-                <tr key={a.id} className="border-t border-border hover:bg-muted/20">
-                  <td className="px-4 py-3">{variant ? `${variant.flavour} ${variant.packSize}${variant.packUnit}` : a.variantId}</td>
-                  <td className="px-4 py-3 font-mono text-xs">{bin?.code ?? a.binId}</td>
-                  <td className="px-4 py-3 text-right">
-                    <span className={`font-medium ${a.qty >= 0 ? 'text-green-500' : 'text-destructive'}`}>
+                <TableRow key={a.id}>
+                  <TableCell className="pl-4 text-sm">{variant ? `${variant.flavour} ${variant.packSize}${variant.packUnit}` : a.variantId}</TableCell>
+                  <TableCell className="font-mono text-xs">{bin?.code ?? a.binId}</TableCell>
+                  <TableCell className="text-right">
+                    <span className={`font-medium ${a.qty >= 0 ? 'text-green-600' : 'text-destructive'}`}>
                       {a.qty >= 0 ? '+' : ''}{a.qty}
                     </span>
-                  </td>
-                  <td className="px-4 py-3"><Badge variant="outline" className="text-[10px]">{reasonLabels[a.reason] ?? a.reason}</Badge></td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{a.requestedBy}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{fmtDate(a.createdAt)}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className={`text-[10px] ${cfg.className}`}>{cfg.label}</Badge></td>
+                  </TableCell>
+                  <TableCell><Badge variant="outline" className="text-[10px]">{reasonLabels[a.reason] ?? a.reason}</Badge></TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{a.requestedBy}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{fmtDate(a.createdAt)}</TableCell>
+                  <TableCell><Badge variant="outline" className={`text-[10px] ${cfg.className}`}>{cfg.label}</Badge></TableCell>
                   {canApprove && (
-                    <td className="px-4 py-3">
+                    <TableCell className="pr-4">
                       {a.status === 'pending' && (
                         <div className="flex gap-1.5">
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-green-500 hover:text-green-600" title="Approve" onClick={() => handleApprove(a.id)}>
+                          <Button size="icon" variant="ghost" className="h-7 w-7 text-green-600 hover:text-green-700" title="Approve" onClick={() => handleApprove(a.id)}>
                             <CheckCircle2 className="w-4 h-4" />
                           </Button>
                           <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive/80" title="Reject" onClick={() => setRejectDialogId(a.id)}>
@@ -110,14 +116,14 @@ export default function AdjustmentsPage() {
                           </Button>
                         </div>
                       )}
-                    </td>
+                    </TableCell>
                   )}
-                </tr>
+                </TableRow>
               )
             })}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      </Card>
     )
   }
 
