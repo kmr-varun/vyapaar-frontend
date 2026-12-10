@@ -23,12 +23,25 @@ export async function createProduct(data: {
   category: string
   description?: string
   imageUrl?: string
+  imageUrls?: string[]
+  active?: boolean
   createdBy?: string
 }): Promise<Product> {
   await delay(400)
   const slug = data.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+  const seq = String(mockProducts.length + 1).padStart(4, '0')
+  const productCode = `PRD-${seq}`
   const now = nowISO()
-  const product: Product = { id: generateId(), slug, active: true, createdAt: now, updatedAt: now, updatedBy: data.createdBy, ...data }
+  const product: Product = {
+    id: generateId(),
+    slug,
+    productCode,
+    active: data.active ?? true,
+    createdAt: now,
+    updatedAt: now,
+    updatedBy: data.createdBy,
+    ...data,
+  }
   mockProducts.push(product)
   return product
 }

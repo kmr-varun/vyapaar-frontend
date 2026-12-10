@@ -67,7 +67,7 @@ export default function OrderDetailPage() {
 
   const [showPaymentForm, setShowPaymentForm] = useState(false)
   const [payAmount, setPayAmount] = useState('')
-  const [payMode, setPayMode] = useState('upi')
+  const [payMode, setPayMode] = useState<'cash' | 'credit'>('cash')
   const [payUtr, setPayUtr] = useState('')
   const [payLoading, setPayLoading] = useState(false)
 
@@ -118,7 +118,7 @@ export default function OrderDetailPage() {
         orderId: order.id,
         estimateId: sentEstimate.id,
         amount: parseFloat(payAmount),
-        mode: payMode as 'upi' | 'bank' | 'cash' | 'credit',
+        mode: payMode,
         utrReference: payUtr || undefined,
         verifiedBy: user?.id ?? 'u1',
       })
@@ -233,11 +233,9 @@ export default function OrderDetailPage() {
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Mode</Label>
-                <Select value={payMode} onValueChange={v => v && setPayMode(v)}>
+                <Select value={payMode} onValueChange={v => v && setPayMode(v as 'cash' | 'credit')}>
                   <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="upi">UPI</SelectItem>
-                    <SelectItem value="bank">Bank Transfer</SelectItem>
                     <SelectItem value="cash">Cash</SelectItem>
                     <SelectItem value="credit">Credit</SelectItem>
                   </SelectContent>

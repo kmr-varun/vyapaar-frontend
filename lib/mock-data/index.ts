@@ -55,12 +55,12 @@ export const mockBrands: Brand[] = [
 
 // ==================== PRODUCTS ====================
 export const mockProducts: Product[] = [
-  { id: 'p1', brandId: 'br1', name: 'Gold Standard 100% Whey', slug: 'gold-standard-100-whey', category: 'Whey Protein', description: 'The world\'s best-selling whey protein powder.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p2', brandId: 'br1', name: 'Gold Standard 100% Isolate', slug: 'gold-standard-isolate', category: 'Isolate', description: 'Ultra-filtered whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p3', brandId: 'br2', name: 'Biozyme Performance Whey', slug: 'biozyme-performance-whey', category: 'Whey Protein', description: 'Enhanced absorption with DigeZyme®.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p4', brandId: 'br2', name: 'Super Gainer XXL', slug: 'super-gainer-xxl', category: 'Mass Gainer', description: 'High-calorie mass gainer for hard gainers.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p5', brandId: 'br4', name: 'ISO Pure', slug: 'iso-pure', category: 'Isolate', description: 'Zero carb whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p6', brandId: 'br3', name: 'Triple Strength Fish Oil', slug: 'triple-strength-fish-oil', category: 'Vitamins & Health', description: 'Omega-3 fish oil supplement.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p1', brandId: 'br1', name: 'Gold Standard 100% Whey', productCode: 'PRD-0001', slug: 'gold-standard-100-whey', category: 'Whey Protein', description: 'The world\'s best-selling whey protein powder.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p2', brandId: 'br1', name: 'Gold Standard 100% Isolate', productCode: 'PRD-0002', slug: 'gold-standard-isolate', category: 'Isolate', description: 'Ultra-filtered whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p3', brandId: 'br2', name: 'Biozyme Performance Whey', productCode: 'PRD-0003', slug: 'biozyme-performance-whey', category: 'Whey Protein', description: 'Enhanced absorption with DigeZyme®.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p4', brandId: 'br2', name: 'Super Gainer XXL', productCode: 'PRD-0004', slug: 'super-gainer-xxl', category: 'Mass Gainer', description: 'High-calorie mass gainer for hard gainers.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p5', brandId: 'br4', name: 'ISO Pure', productCode: 'PRD-0005', slug: 'iso-pure', category: 'Isolate', description: 'Zero carb whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p6', brandId: 'br3', name: 'Triple Strength Fish Oil', productCode: 'PRD-0006', slug: 'triple-strength-fish-oil', category: 'Vitamins & Health', description: 'Omega-3 fish oil supplement.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== VARIANTS ====================
@@ -86,7 +86,7 @@ export const mockVendors: Vendor[] = [
 
 // ==================== VENDOR PRICE RULES ====================
 export const mockVendorPriceRules: VendorPriceRule[] = [
-  { id: 'vpr1', vendorId: 'vnd1', variantId: 'v2', pricePerPack: 4200, minCartons: 2, paymentMode: 'bank', validFrom: '2026-11-01', validTo: '2026-12-31', active: true },
+  { id: 'vpr1', vendorId: 'vnd1', variantId: 'v2', pricePerPack: 4200, minCartons: 2, paymentMode: 'cash' as const, validFrom: '2026-11-01', validTo: '2026-12-31', active: true },
   { id: 'vpr2', vendorId: 'vnd1', variantId: 'v3', pricePerPack: 4200, validFrom: '2026-11-01', validTo: '2026-12-31', active: true },
   { id: 'vpr3', vendorId: 'vnd2', variantId: 'v5', pricePerPack: 1900, minCartons: 4, validFrom: '2026-11-01', validTo: '2026-12-31', active: true },
   { id: 'vpr4', vendorId: 'vnd3', variantId: 'v8', pricePerPack: 4600, validFrom: '2026-11-01', validTo: '2026-12-31', active: true },
@@ -95,9 +95,9 @@ export const mockVendorPriceRules: VendorPriceRule[] = [
 // ==================== CLIENTS ====================
 export const mockClients: Client[] = [
   { id: 'cl1', businessName: 'FitLife Store', contactName: 'Abhishek Jain', mobile: '9811234567', gstin: '07AABCF1234A1Z1', billingAddress: '12 Lajpat Nagar, Delhi 110024', creditLimit: 100000, creditDays: 30, active: true, createdAt: '2026-11-03T09:00:00Z', source: 'manual' },
-  { id: 'cl2', businessName: 'MuscleMart', contactName: 'Deepak Nair', mobile: '9922334455', billingAddress: '78 MG Road, Kochi 682016', creditLimit: 50000, creditDays: 15, active: true, createdAt: '2026-11-04T09:00:00Z', source: 'catalog' },
+  { id: 'cl2', businessName: 'MuscleMart', contactName: 'Deepak Nair', mobile: '9922334455', billingAddress: '78 MG Road, Kochi 682016', creditLimit: 100000, creditDays: 15, active: true, createdAt: '2026-11-04T09:00:00Z', source: 'catalog' },
   { id: 'cl3', businessName: 'ProSports Nutrition', contactName: 'Anjali Verma', mobile: '9833445566', gstin: '27AABCP5678B1Z3', billingAddress: '5 Andheri West, Mumbai 400053', creditLimit: 200000, creditDays: 45, active: true, createdAt: '2026-11-05T09:00:00Z', source: 'manual' },
-  { id: 'cl4', businessName: 'Gym Zone', contactName: 'Vikram Reddy', mobile: '9966778899', billingAddress: '34 Jubilee Hills, Hyderabad 500033', creditLimit: 75000, creditDays: 30, active: true, createdAt: '2026-11-06T09:00:00Z', source: 'catalog' },
+  { id: 'cl4', businessName: 'Gym Zone', contactName: 'Vikram Reddy', mobile: '9966778899', billingAddress: '34 Jubilee Hills, Hyderabad 500033', creditLimit: 100000, creditDays: 30, active: true, createdAt: '2026-11-06T09:00:00Z', source: 'catalog' },
   { id: 'cl5', businessName: 'Wellness World', contactName: 'Pooja Desai', mobile: '9977889900', billingAddress: '15 C.G. Road, Ahmedabad 380009', creditLimit: 150000, creditDays: 30, active: true, createdAt: '2026-11-07T09:00:00Z', source: 'manual' },
   { id: 'cl6', businessName: 'NutriStop (Closed)', contactName: 'Rajan Mehta', mobile: '9988001122', billingAddress: '22 Brigade Road, Bangalore 560025', creditLimit: 0, creditDays: 0, active: false, createdAt: '2026-09-01T09:00:00Z', source: 'manual' },
 ]
@@ -313,15 +313,13 @@ export const mockEstimates: Estimate[] = [
     number: 'EST-2611-00001',
     version: 1,
     status: 'sent',
-    paymentMode: 'upi',
-    taxInclusive: true,
+    paymentMode: 'cash' as const,
     token: 'tk_a3f7b2c1d9e8f4a5b6c7d8e9f0a1b2c3',
     validUntil: hoursFromNow(168),
     lines: [
-      { id: 'el1', estimateId: 'est1', variantId: 'v3', qtyPacks: 6, pricePerPack: 5200, discount: 0, gstRate: 18, lineTotal: 31200, gstAmount: 4760 },
+      { id: 'el1', estimateId: 'est1', variantId: 'v3', qtyPacks: 6, pricePerPack: 5200, discount: 0, lineTotal: 31200 },
     ],
     totalAmount: 31200,
-    totalGst: 4760,
     createdBy: 'u1',
     createdAt: hoursAgo(19),
   },
@@ -331,16 +329,14 @@ export const mockEstimates: Estimate[] = [
     number: 'EST-2611-00002',
     version: 1,
     status: 'sent',
-    paymentMode: 'bank',
-    taxInclusive: false,
+    paymentMode: 'credit' as const,
     token: 'tk_b4g8c3d2e0f5a6b7c8d9e0f1a2b3c4d5',
     validUntil: hoursFromNow(120),
     lines: [
-      { id: 'el2', estimateId: 'est2', variantId: 'v5', qtyPacks: 24, pricePerPack: 2200, discount: 500, gstRate: 18, lineTotal: 52800, gstAmount: 9252 },
-      { id: 'el3', estimateId: 'est2', variantId: 'v8', qtyPacks: 6, pricePerPack: 5500, discount: 0, gstRate: 18, lineTotal: 33000, gstAmount: 5940 },
+      { id: 'el2', estimateId: 'est2', variantId: 'v5', qtyPacks: 24, pricePerPack: 2200, discount: 500, lineTotal: 52800 },
+      { id: 'el3', estimateId: 'est2', variantId: 'v8', qtyPacks: 6, pricePerPack: 5500, discount: 0, lineTotal: 33000 },
     ],
     totalAmount: 85800,
-    totalGst: 15192,
     createdBy: 'u1',
     createdAt: hoursAgo(60),
   },
@@ -348,7 +344,7 @@ export const mockEstimates: Estimate[] = [
 
 // ==================== PAYMENTS ====================
 export const mockPayments: Payment[] = [
-  { id: 'pay1', orderId: 'ord5', estimateId: 'est2', amount: 85800, mode: 'bank', utrReference: 'UTR001234567890', status: 'verified', submittedAt: hoursAgo(55), verifiedAt: hoursAgo(50), verifiedBy: 'u6' },
+  { id: 'pay1', orderId: 'ord5', estimateId: 'est2', amount: 85800, mode: 'cash' as const, status: 'verified', submittedAt: hoursAgo(55), verifiedAt: hoursAgo(50), verifiedBy: 'u6' },
 ]
 
 // ==================== PICK LISTS ====================

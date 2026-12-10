@@ -35,10 +35,9 @@ export async function getEstimateByToken(token: string): Promise<Estimate> {
   return e
 }
 
-export async function createEstimate(orderId: string, lines: Omit<EstimateLine, 'id' | 'estimateId'>[], paymentMode: PaymentMode, taxInclusive: boolean, validityDays: number): Promise<Estimate> {
+export async function createEstimate(orderId: string, lines: Omit<EstimateLine, 'id' | 'estimateId'>[], paymentMode: PaymentMode, validityDays: number): Promise<Estimate> {
   await delay(500)
   const totalAmount = lines.reduce((s, l) => s + l.lineTotal, 0)
-  const totalGst = lines.reduce((s, l) => s + l.gstAmount, 0)
   const estimate: Estimate = {
     id: generateId(),
     orderId,
@@ -46,12 +45,10 @@ export async function createEstimate(orderId: string, lines: Omit<EstimateLine, 
     version: 1,
     status: 'draft',
     paymentMode,
-    taxInclusive,
     token: randomToken(),
     validUntil: new Date(Date.now() + validityDays * 86400 * 1000).toISOString(),
     lines: lines.map(l => ({ ...l, id: generateId(), estimateId: '' })),
     totalAmount,
-    totalGst,
     createdBy: 'u1',
     createdAt: nowISO(),
   }
@@ -67,7 +64,6 @@ export async function updateEstimateLines(id: string, lines: Omit<EstimateLine, 
   const e = mockEstimates[idx]
   e.lines = lines.map(l => ({ ...l, id: generateId(), estimateId: e.id }))
   e.totalAmount = lines.reduce((s, l) => s + l.lineTotal, 0)
-  e.totalGst = lines.reduce((s, l) => s + l.gstAmount, 0)
   const allPriced = lines.every(l => l.pricePerPack !== undefined && l.pricePerPack > 0)
   e.status = allPriced ? 'priced' : 'draft'
   return e

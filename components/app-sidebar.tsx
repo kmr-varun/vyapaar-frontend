@@ -204,8 +204,8 @@ export function AppSidebar({
     >
       {/* Brand header */}
       <div className="flex items-center gap-2.5 px-4 h-14 border-b border-border shrink-0">
-        <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-          <Package2 className="w-3.5 h-3.5 text-primary" />
+        <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-border bg-muted">
+          <img src="/logo.jpg" alt="Royal Nutrition" className="w-full h-full object-cover" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold truncate leading-tight">Royal Nutrition</p>

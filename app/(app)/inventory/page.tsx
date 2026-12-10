@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Boxes, AlertTriangle, Download, Search, CalendarClock, Package } from 'lucide-react'
+import { Boxes, AlertTriangle, Download, Search, CalendarClock, Package, Eye } from 'lucide-react'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
@@ -187,13 +187,14 @@ export default function StockViewPage() {
                 <TableHead className="text-right">Sealed Cartons</TableHead>
                 <TableHead className="text-right">Loose Packs</TableHead>
                 <TableHead className="text-right">Reserved</TableHead>
-                <TableHead className="text-right pr-4">Available</TableHead>
+                <TableHead className="text-right">Available</TableHead>
+                <TableHead className="w-10 pr-4" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={8} className="text-center py-16 text-muted-foreground">No stock records found</TableCell>
+                  <TableCell colSpan={9} className="text-center py-16 text-muted-foreground">No stock records found</TableCell>
                 </TableRow>
               ) : filtered.map((s, i) => {
                 const expirySoon = s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 90
@@ -226,12 +227,19 @@ export default function StockViewPage() {
                     </TableCell>
                     <TableCell className="text-right">{s.loosePacks}</TableCell>
                     <TableCell className="text-right text-muted-foreground">{s.reservedPacks}</TableCell>
-                    <TableCell className="text-right pr-4">
+                    <TableCell className="text-right">
                       <span className={cn('font-medium', outOfStock ? 'text-destructive' : lowStock ? 'text-amber-500' : '')}>
                         {s.availablePacks}
                       </span>
                       {outOfStock && <Badge variant="destructive" className="ml-1.5 text-[9px] h-4 px-1">Out</Badge>}
                       {lowStock && <Badge className="ml-1.5 text-[9px] h-4 px-1 bg-amber-500/20 text-amber-600 border-amber-500/30">Low</Badge>}
+                    </TableCell>
+                    <TableCell className="pr-4">
+                      <a href={`/master/variants/${s.variantId}`}>
+                        <Button variant="ghost" size="icon-sm" className="h-7 w-7 text-muted-foreground" title="View SKU details">
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      </a>
                     </TableCell>
                   </TableRow>
                 )

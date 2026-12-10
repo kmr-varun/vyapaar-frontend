@@ -143,9 +143,8 @@ export default function ClientsPage() {
                 <TableHead className="pl-4">Business</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Mobile</TableHead>
-                <TableHead>Credit Limit</TableHead>
+                <TableHead>Credit</TableHead>
                 <TableHead>Source</TableHead>
-                <TableHead className="w-24">Status</TableHead>
                 <TableHead className="w-10 pr-4" />
               </TableRow>
             </TableHeader>
@@ -180,17 +179,14 @@ export default function ClientsPage() {
                   <TableCell className="font-mono text-xs text-muted-foreground">{c.mobile}</TableCell>
                   <TableCell>
                     <div className="font-medium text-sm">{inrFmt.format(c.creditLimit)}</div>
-                    <div className="text-[11px] text-muted-foreground">{c.creditDays}d terms</div>
+                    <div className="text-[11px] text-muted-foreground italic mt-0.5">
+                      {inrFmt.format(Math.max(0, c.creditLimit - Math.round(c.creditLimit * 0.3)))} left
+                    </div>
                   </TableCell>
                   <TableCell>
                     <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium border ${c.source === 'catalog' ? 'bg-blue-500/8 text-blue-600 border-blue-500/20' : 'bg-muted text-muted-foreground border-border'}`}>
                       {c.source}
                     </span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={c.active ? 'default' : 'secondary'} className="text-[11px]">
-                      {c.active ? 'Active' : 'Inactive'}
-                    </Badge>
                   </TableCell>
                   <TableCell className="pr-4">
                     <DropdownMenu>

@@ -144,7 +144,7 @@ export default function VendorsPage() {
               <TableHead>Mobile</TableHead>
               <TableHead>Terms</TableHead>
               <TableHead>Last Updated</TableHead>
-              <TableHead className="w-24">Status</TableHead>
+              <TableHead>Updated By</TableHead>
               <TableHead className="w-10 pr-4" />
             </TableRow>
           </TableHeader>
@@ -177,14 +177,9 @@ export default function VendorsPage() {
                 <TableCell className="text-muted-foreground text-sm">{v.paymentTerms}</TableCell>
                 <TableCell>
                   <div className="text-sm">{fmtDate(v.updatedAt)}</div>
-                  {v.updatedBy && userMap[v.updatedBy] && (
-                    <div className="text-[11px] text-muted-foreground mt-0.5">{userMap[v.updatedBy].split(' ')[0]}</div>
-                  )}
                 </TableCell>
-                <TableCell>
-                  <Badge variant={v.active ? 'default' : 'secondary'} className="text-[11px]">
-                    {v.active ? 'Active' : 'Inactive'}
-                  </Badge>
+                <TableCell className="text-sm text-muted-foreground">
+                  {v.updatedBy && userMap[v.updatedBy] ? userMap[v.updatedBy].split(' ')[0] : '—'}
                 </TableCell>
                 <TableCell className="pr-4" onClick={e => e.stopPropagation()}>
                   <DropdownMenu>
@@ -255,7 +250,7 @@ export default function VendorsPage() {
                     return (
                       <TableRow key={rule.id}>
                         <TableCell className="pl-0 font-mono text-xs">{variant?.skuCode ?? rule.variantId}</TableCell>
-                        <TableCell className="text-right font-medium">{inrFmt.format(rule.basePricePerPack)}</TableCell>
+                        <TableCell className="text-right font-medium">{inrFmt.format(rule.pricePerPack)}</TableCell>
                         <TableCell className="text-muted-foreground">{rule.minCartons ?? '—'}</TableCell>
                         <TableCell className="text-muted-foreground capitalize">{rule.paymentMode ?? '—'}</TableCell>
                         <TableCell className="text-muted-foreground text-xs">{fmtDate(rule.validFrom)}</TableCell>

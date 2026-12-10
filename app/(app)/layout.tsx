@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
 import { AppSidebar } from '@/components/app-sidebar'
-import { Menu, Package2 } from 'lucide-react'
+import { Menu } from 'lucide-react'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -41,8 +41,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Menu className="w-5 h-5" />
         </button>
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
-            <Package2 className="w-3.5 h-3.5 text-primary" />
+          <div className="w-6 h-6 rounded-md overflow-hidden border border-border bg-muted">
+            <img src="/logo.jpg" alt="Royal Nutrition" className="w-full h-full object-cover" />
           </div>
           <span className="font-semibold text-sm">Royal Nutrition</span>
         </div>

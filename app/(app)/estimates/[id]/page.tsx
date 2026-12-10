@@ -27,8 +27,6 @@ const statusConfig: Record<string, { label: string; className: string }> = {
 }
 
 const modeConfig: Record<string, { label: string; className: string }> = {
-  upi:    { label: 'UPI',    className: 'bg-purple-500/15 text-purple-500' },
-  bank:   { label: 'Bank',   className: 'bg-blue-500/15 text-blue-400' },
   cash:   { label: 'Cash',   className: 'bg-green-500/15 text-green-500' },
   credit: { label: 'Credit', className: 'bg-orange-500/15 text-orange-500' },
 }
@@ -160,7 +158,6 @@ export default function EstimateDetailPage() {
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div><span className="text-muted-foreground">Order:</span> <Link href={`/orders/${estimate.orderId}`} className="font-medium font-mono text-primary hover:underline">{orderNum}</Link></div>
         <div><span className="text-muted-foreground">Payment Mode:</span> <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ml-1 ${modeConfig[estimate.paymentMode]?.className}`}>{modeConfig[estimate.paymentMode]?.label}</span></div>
-        <div><span className="text-muted-foreground">Tax:</span> <span className="font-medium">{estimate.taxInclusive ? 'Inclusive' : 'Exclusive'}</span></div>
         <div><span className="text-muted-foreground">Valid Until:</span> <span className="font-medium">{format(new Date(estimate.validUntil), 'dd MMM yyyy')}</span></div>
         <div><span className="text-muted-foreground">Version:</span> <span className="font-medium">v{estimate.version}</span></div>
         <div><span className="text-muted-foreground">Created:</span> <span className="font-medium">{format(new Date(estimate.createdAt), 'dd MMM yyyy')}</span></div>
@@ -184,7 +181,6 @@ export default function EstimateDetailPage() {
               <th className="text-right px-4 py-3 font-medium text-muted-foreground">Qty</th>
               <th className="text-right px-4 py-3 font-medium text-muted-foreground">Price/unit</th>
               <th className="text-right px-4 py-3 font-medium text-muted-foreground">Discount</th>
-              <th className="text-right px-4 py-3 font-medium text-muted-foreground">GST</th>
               <th className="text-right px-4 py-3 font-medium text-muted-foreground">Total</th>
             </tr>
           </thead>
@@ -210,7 +206,6 @@ export default function EstimateDetailPage() {
                   <td className="px-4 py-3 text-right">{line.qtyPacks}</td>
                   <td className="px-4 py-3 text-right">{line.pricePerPack ? inr(line.pricePerPack) : '—'}</td>
                   <td className="px-4 py-3 text-right">{line.discount ? inr(line.discount) : '—'}</td>
-                  <td className="px-4 py-3 text-right">{line.gstRate}%</td>
                   <td className="px-4 py-3 text-right font-medium">{inr(line.lineTotal)}</td>
                 </tr>
               )
@@ -219,15 +214,7 @@ export default function EstimateDetailPage() {
         </table>
       </div>
 
-      <div className="border-t border-border pt-3 space-y-1 text-sm max-w-xs ml-auto">
-        <div className="flex justify-between text-muted-foreground">
-          <span>Subtotal</span>
-          <span>{inr(estimate.totalAmount - estimate.totalGst)}</span>
-        </div>
-        <div className="flex justify-between text-muted-foreground">
-          <span>GST</span>
-          <span>{inr(estimate.totalGst)}</span>
-        </div>
+      <div className="border-t border-border pt-3 text-sm max-w-xs ml-auto">
         <div className="flex justify-between font-semibold text-base">
           <span>Total</span>
           <span>{inr(estimate.totalAmount)}</span>
@@ -250,17 +237,13 @@ export default function EstimateDetailPage() {
       </div>
 
       <div className="bg-muted/40 rounded-lg p-3 space-y-2">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Generate Invoices</p>
-        <p className="text-xs text-muted-foreground">Two PDFs: one for GST-applicable items, one for non-GST items.</p>
+        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Generate Invoice</p>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" className="h-7 text-xs gap-1.5">
-            <FilePdf className="w-3.5 h-3.5" /> GST Invoice PDF
-          </Button>
-          <Button size="sm" variant="outline" className="h-7 text-xs gap-1.5">
-            <FilePdf className="w-3.5 h-3.5" /> Non-GST Invoice PDF
+            <FilePdf className="w-3.5 h-3.5" /> Download Invoice PDF
           </Button>
           <Button size="sm" className="h-7 text-xs gap-1.5 bg-[#25D366] hover:bg-[#20b558] text-white border-0">
-            <MessageCircle className="w-3.5 h-3.5" /> Send Both on WhatsApp
+            <MessageCircle className="w-3.5 h-3.5" /> Send on WhatsApp
           </Button>
         </div>
       </div>

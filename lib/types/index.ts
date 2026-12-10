@@ -65,9 +65,11 @@ export interface Product {
   id: string
   brandId: string
   name: string
+  productCode?: string
   slug: string
   category: string
   description?: string
+  imageUrls?: string[]
   imageUrl?: string
   active: boolean
   createdAt: string
@@ -401,7 +403,7 @@ export interface CallLog {
 
 // ==================== ESTIMATES ====================
 export type EstimateStatus = 'draft' | 'priced' | 'sent' | 'expired' | 'replaced'
-export type PaymentMode = 'upi' | 'bank' | 'cash' | 'credit'
+export type PaymentMode = 'cash' | 'credit'
 
 export interface Estimate {
   id: string
@@ -410,12 +412,10 @@ export interface Estimate {
   version: number
   status: EstimateStatus
   paymentMode: PaymentMode
-  taxInclusive: boolean
   token: string
   validUntil: string
   lines: EstimateLine[]
   totalAmount: number
-  totalGst: number
   createdBy: string
   createdAt: string
   sentBy?: string
@@ -430,9 +430,7 @@ export interface EstimateLine {
   qtyPacks: number
   pricePerPack?: number
   discount?: number
-  gstRate: number
   lineTotal: number
-  gstAmount: number
 }
 
 // ==================== PAYMENTS ====================

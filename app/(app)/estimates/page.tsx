@@ -37,8 +37,6 @@ const statusConfig: Record<string, { label: string; className: string }> = {
 }
 
 const modeConfig: Record<string, { label: string; className: string }> = {
-  upi:    { label: 'UPI',    className: 'bg-purple-500/10 text-purple-600 border-purple-500/20' },
-  bank:   { label: 'Bank',   className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
   cash:   { label: 'Cash',   className: 'bg-green-500/10 text-green-600 border-green-500/20' },
   credit: { label: 'Credit', className: 'bg-orange-500/10 text-orange-600 border-orange-500/20' },
 }
@@ -100,7 +98,7 @@ export default function EstimatesPage() {
   const hasFilters = search || statusFilter !== 'all'
   const pendingCount = estimates.filter(e => e.status === 'draft' || e.status === 'priced').length
 
-  async function doAction(key: string, fn: () => Promise<void>) {
+  async function doAction(key: string, fn: () => Promise<unknown>) {
     setActionLoading(key)
     try { await fn(); await load() } catch { /* caller handles */ }
     finally { setActionLoading(null) }

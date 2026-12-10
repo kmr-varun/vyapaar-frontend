@@ -343,7 +343,6 @@ export default function VariantsPage() {
                 <TableHead className="text-right">MRP</TableHead>
                 <TableHead className="text-right">Carton</TableHead>
                 <TableHead>Updated</TableHead>
-                <TableHead className="w-24">Status</TableHead>
                 <TableHead className="w-10 pr-4" />
               </TableRow>
             </TableHeader>
@@ -386,11 +385,6 @@ export default function VariantsPage() {
                       {v.updatedBy && userMap[v.updatedBy] && (
                         <div className="text-[11px] text-muted-foreground mt-0.5">{userMap[v.updatedBy].split(' ')[0]}</div>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={v.active ? 'default' : 'secondary'} className="text-[11px]">
-                        {v.active ? 'Active' : 'Inactive'}
-                      </Badge>
                     </TableCell>
                     <TableCell className="pr-4">
                       <DropdownMenu>

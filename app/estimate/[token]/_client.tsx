@@ -39,7 +39,7 @@ export default function PublicEstimatePageClient() {
   const [error, setError] = useState('')
 
   const [paymentOpen, setPaymentOpen] = useState(false)
-  const [payMode, setPayMode] = useState<PaymentMode>('upi')
+  const [payMode, setPayMode] = useState<PaymentMode>('cash')
   const [payAmount, setPayAmount] = useState('')
   const [payUtr, setPayUtr] = useState('')
   const [payFile, setPayFile] = useState<File | null>(null)
@@ -125,7 +125,7 @@ export default function PublicEstimatePageClient() {
 
   const expired = isPast(new Date(estimate.validUntil))
   const replaced = estimate.status === 'replaced'
-  const subtotal = estimate.totalAmount - estimate.totalGst
+  const subtotal = estimate.totalAmount
   const businessGstin = settings ? Object.values(settings.unitGstins)[0] : '27AABCR1234C1Z4'
 
   function getNearestExpiry(variantId: string) {
@@ -228,15 +228,8 @@ export default function PublicEstimatePageClient() {
           {/* Totals */}
           <div className="border-t border-border px-6 py-4">
             <div className="ml-auto max-w-xs space-y-1 text-sm">
-              <div className="flex justify-between text-muted-foreground">
-                <span>Subtotal</span><span>{inr(subtotal)}</span>
-              </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span>Total GST</span><span>{inr(estimate.totalGst)}</span>
-              </div>
-              <Separator className="my-2" />
               <div className="flex justify-between font-bold text-base">
-                <span>Grand Total</span><span>{inr(estimate.totalAmount)}</span>
+                <span>Total</span><span>{inr(estimate.totalAmount)}</span>
               </div>
             </div>
           </div>
@@ -248,38 +241,11 @@ export default function PublicEstimatePageClient() {
               <CardTitle className="text-base">Payment Details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-              {estimate.paymentMode === 'upi' && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">UPI ID</span>
-                    <span className="font-mono font-medium">{settings?.upiId}</span>
-                  </div>
-                  <div className="border border-dashed border-border rounded-lg p-6 text-center text-muted-foreground text-xs">
-                    QR Code · {inr(estimate.totalAmount)}<br />
-                    <span className="font-mono">{estimate.number}</span>
-                  </div>
-                </div>
-              )}
-              {estimate.paymentMode === 'bank' && (
-                <div className="space-y-1.5">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Bank</span><span>{settings?.bankName}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Account</span><span className="font-mono">{settings?.bankAccountNumber}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">IFSC</span><span className="font-mono">{settings?.bankIfsc}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Name</span><span>{settings?.bankAccountName}</span></div>
-                  <p className="text-xs text-muted-foreground pt-1">Please use your order number <strong>{order?.number}</strong> as the payment reference.</p>
-                </div>
-              )}
               {estimate.paymentMode === 'cash' && (
                 <p className="text-muted-foreground">Please pay cash at the time of delivery. Keep this estimate as your reference.</p>
               )}
               {estimate.paymentMode === 'credit' && (
                 <p className="text-muted-foreground">This order is on credit. No payment is required at this time.</p>
-              )}
-
-              {(estimate.paymentMode === 'upi' || estimate.paymentMode === 'bank') && !paySuccess && (
-                <Button className="w-full mt-2" onClick={() => setPaymentOpen(true)}>
-                  <Upload className="w-4 h-4 mr-2" /> Upload Payment Proof
-                </Button>
               )}
               {paySuccess && (
                 <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3 text-sm text-green-700 dark:text-green-400 text-center">
@@ -325,10 +291,8 @@ export default function PublicEstimatePageClient() {
               <div className="space-y-1.5">
                 <Label className="text-xs">Payment Mode</Label>
                 <Select value={payMode} onValueChange={v => setPayMode(v as PaymentMode)}>
-                  <SelectTrigger><SelectValue>{(val: string) => ({ upi: 'UPI', bank: 'Bank Transfer', cash: 'Cash' }[val] ?? val)}</SelectValue></SelectTrigger>
+                  <SelectTrigger><SelectValue>{(val: string) => ({ cash: 'Cash', credit: 'Credit' }[val] ?? val)}</SelectValue></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="upi">UPI</SelectItem>
-                    <SelectItem value="bank">Bank Transfer</SelectItem>
                     <SelectItem value="cash">Cash</SelectItem>
                   </SelectContent>
                 </Select>

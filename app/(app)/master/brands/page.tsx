@@ -84,6 +84,7 @@ export default function BrandsPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('active')
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'az' | 'za' | 'least-updated'>('az')
 
   // Confirm dialog state
   const [deleteTarget, setDeleteTarget] = useState<Brand | null>(null)
@@ -109,12 +110,25 @@ export default function BrandsPage() {
 
   const userMap = Object.fromEntries(users.map(u => [u.id, u.name]))
 
-  const filtered = brands.filter(b => {
-    if (statusFilter === 'active' && !b.active) return false
-    if (statusFilter === 'inactive' && b.active) return false
-    if (search && !b.name.toLowerCase().includes(search.toLowerCase())) return false
-    return true
-  })
+  const filtered = brands
+    .filter(b => {
+      if (statusFilter === 'active' && !b.active) return false
+      if (statusFilter === 'inactive' && b.active) return false
+      if (search && !b.name.toLowerCase().includes(search.toLowerCase())) return false
+      return true
+    })
+    .sort((a, b) => {
+      if (sortBy === 'az') return a.name.localeCompare(b.name)
+      if (sortBy === 'za') return b.name.localeCompare(a.name)
+      if (sortBy === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      if (sortBy === 'least-updated') {
+        const aUp = a.updatedAt ? new Date(a.updatedAt).getTime() : new Date(a.createdAt).getTime()
+        const bUp = b.updatedAt ? new Date(b.updatedAt).getTime() : new Date(b.createdAt).getTime()
+        return aUp - bUp
+      }
+      // newest first (default)
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    })
 
   async function toggleActive(brand: Brand) {
     setTogglingId(brand.id)
@@ -151,8 +165,8 @@ export default function BrandsPage() {
       </div>
 
       {/* Filter toolbar */}
-      <div className="flex items-center gap-2.5">
-        <div className="relative flex-1 max-w-xs">
+      <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="relative flex-1 min-w-48 max-w-xs">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
           <Input
             placeholder="Search brands…"
@@ -161,6 +175,21 @@ export default function BrandsPage() {
             className="pl-8 h-9 text-sm"
           />
         </div>
+        <Select
+          value={sortBy}
+          onValueChange={v => v && setSortBy(v as typeof sortBy)}
+        >
+          <SelectTrigger className="w-36 h-9 text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="az">A → Z</SelectItem>
+            <SelectItem value="za">Z → A</SelectItem>
+            <SelectItem value="newest">Newest first</SelectItem>
+            <SelectItem value="oldest">Oldest first</SelectItem>
+            <SelectItem value="least-updated">Least recently updated</SelectItem>
+          </SelectContent>
+        </Select>
         <Select
           value={statusFilter}
           onValueChange={v => v && setStatusFilter(v as typeof statusFilter)}
@@ -174,12 +203,12 @@ export default function BrandsPage() {
             <SelectItem value="inactive">Inactive</SelectItem>
           </SelectContent>
         </Select>
-        {(search || statusFilter !== 'active') && (
+        {(search || statusFilter !== 'active' || sortBy !== 'az') && (
           <Button
             variant="ghost"
             size="sm"
             className="text-muted-foreground h-9"
-            onClick={() => { setSearch(''); setStatusFilter('active') }}
+            onClick={() => { setSearch(''); setStatusFilter('active'); setSortBy('az') }}
           >
             Clear
           </Button>

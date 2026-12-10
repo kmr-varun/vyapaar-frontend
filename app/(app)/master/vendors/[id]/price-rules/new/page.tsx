@@ -15,8 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ChevronRight } from 'lucide-react'
 
 const PAYMENT_MODES: { value: PaymentMode; label: string }[] = [
-  { value: 'upi', label: 'UPI' }, { value: 'bank', label: 'Bank Transfer' },
-  { value: 'cash', label: 'Cash' }, { value: 'credit', label: 'Credit' },
+  { value: 'cash', label: 'Cash' },
+  { value: 'credit', label: 'Credit' },
 ]
 
 export default function NewPriceRulePage() {
