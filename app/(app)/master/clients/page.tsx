@@ -17,6 +17,7 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
+import { Label } from '@/components/ui/label'
 import {
   Plus, Search, Pencil, Trash2, MoreHorizontal,
   Eye, EyeOff, Share2, Users, X,
@@ -42,6 +43,7 @@ export default function ClientsPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('active')
   const [sourceFilter, setSourceFilter] = useState<'all' | 'manual' | 'catalog'>('all')
+  const [sortBy, setSortBy] = useState<'az' | 'za' | 'newest' | 'oldest' | 'recently-updated' | 'least-updated'>('az')
   const [deleteTarget, setDeleteTarget] = useState<Client | null>(null)
   const [togglingId, setTogglingId] = useState<string | null>(null)
 
@@ -56,20 +58,31 @@ export default function ClientsPage() {
 
   useEffect(() => { load() }, [load])
 
-  const filtered = clients.filter(c => {
-    if (statusFilter === 'active' && !c.active) return false
-    if (statusFilter === 'inactive' && c.active) return false
-    if (sourceFilter !== 'all' && c.source !== sourceFilter) return false
-    if (search) {
-      const q = search.toLowerCase()
-      return c.businessName.toLowerCase().includes(q) ||
-        c.contactName.toLowerCase().includes(q) ||
-        c.mobile.includes(search)
-    }
-    return true
-  })
+  const filtered = clients
+    .filter(c => {
+      if (statusFilter === 'active' && !c.active) return false
+      if (statusFilter === 'inactive' && c.active) return false
+      if (sourceFilter !== 'all' && c.source !== sourceFilter) return false
+      if (search) {
+        const q = search.toLowerCase()
+        return c.businessName.toLowerCase().includes(q) ||
+          c.contactName.toLowerCase().includes(q) ||
+          c.mobile.includes(search)
+      }
+      return true
+    })
+    .sort((a, b) => {
+      if (sortBy === 'az') return a.businessName.localeCompare(b.businessName)
+      if (sortBy === 'za') return b.businessName.localeCompare(a.businessName)
+      if (sortBy === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      const aUp = new Date(a.createdAt).getTime()
+      const bUp = new Date(b.createdAt).getTime()
+      if (sortBy === 'recently-updated') return bUp - aUp
+      if (sortBy === 'least-updated') return aUp - bUp
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    })
 
-  const hasFilters = search || statusFilter !== 'active' || sourceFilter !== 'all'
+  const hasFilters = search || statusFilter !== 'active' || sourceFilter !== 'all' || sortBy !== 'az'
 
   async function toggleActive(client: Client) {
     setTogglingId(client.id)
@@ -99,33 +112,56 @@ export default function ClientsPage() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-2.5 flex-wrap">
-        <div className="relative flex-1 min-w-48 max-w-xs">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-          <Input placeholder="Name, mobile…" value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-9 text-sm" />
+      <div className="flex items-end gap-2.5 flex-wrap">
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Search</Label>
+          <div className="relative min-w-48 max-w-xs">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            <Input placeholder="Name, mobile…" value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-9 text-sm" />
+          </div>
         </div>
-        <Select value={statusFilter} onValueChange={v => v && setStatusFilter(v as typeof statusFilter)}>
-          <SelectTrigger className="w-32 h-9 text-sm"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={sourceFilter} onValueChange={v => v && setSourceFilter(v as typeof sourceFilter)}>
-          <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All sources</SelectItem>
-            <SelectItem value="manual">Manual</SelectItem>
-            <SelectItem value="catalog">Catalog</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Sort By</Label>
+          <Select value={sortBy} onValueChange={v => v && setSortBy(v as typeof sortBy)}>
+            <SelectTrigger className="w-48 h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="az">A → Z</SelectItem>
+              <SelectItem value="za">Z → A</SelectItem>
+              <SelectItem value="newest">Newest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+              <SelectItem value="recently-updated">Recently updated</SelectItem>
+              <SelectItem value="least-updated">Least recently updated</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Status</Label>
+          <Select value={statusFilter} onValueChange={v => v && setStatusFilter(v as typeof statusFilter)}>
+            <SelectTrigger className="w-32 h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Source</Label>
+          <Select value={sourceFilter} onValueChange={v => v && setSourceFilter(v as typeof sourceFilter)}>
+            <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All sources</SelectItem>
+              <SelectItem value="manual">Manual</SelectItem>
+              <SelectItem value="catalog">Catalog</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         {hasFilters && (
-          <Button variant="ghost" size="sm" className="text-muted-foreground h-9 gap-1" onClick={() => { setSearch(''); setStatusFilter('active'); setSourceFilter('all') }}>
+          <Button variant="ghost" size="sm" className="text-muted-foreground h-9 gap-1 self-end" onClick={() => { setSearch(''); setStatusFilter('active'); setSourceFilter('all'); setSortBy('az') }}>
             <X className="w-3.5 h-3.5" /> Clear
           </Button>
         )}
-        <span className="ml-auto text-sm text-muted-foreground shrink-0">
+        <span className="ml-auto text-sm text-muted-foreground shrink-0 self-end pb-1">
           {filtered.length} {filtered.length === 1 ? 'client' : 'clients'}
         </span>
       </div>

@@ -80,11 +80,16 @@ export default function NewCatalogLinkPage() {
   }
 
   async function handleGenerate() {
-    if (!title.trim()) return
     setSubmitting(true)
+    // Auto-generate title from selected brands/categories + date
+    const brandNames = selectedBrandIds.map(id => brands.find(b => b.id === id)?.name ?? '').filter(Boolean)
+    const catNames = selectedCategoryIds.map(id => categories.find(c => c.id === id)?.name ?? '').filter(Boolean)
+    const nameParts = [...brandNames, ...catNames]
+    const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    const autoTitle = nameParts.length > 0 ? `${nameParts.join(', ')} — ${dateStr}` : `Catalogue Link — ${dateStr}`
     try {
       const link = await createCatalogLink({
-        title: title.trim(),
+        title: autoTitle,
         brandIds: selectedBrandIds,
         categoryIds: selectedCategoryIds,
         productIds: selectedProductIds,
@@ -120,7 +125,7 @@ export default function NewCatalogLinkPage() {
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/catalog-links" className="hover:text-foreground transition-colors">
-          Catalog Links
+          Catalogue Links
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
         <span className="text-foreground font-medium">Create New</span>
@@ -280,7 +285,7 @@ export default function NewCatalogLinkPage() {
           <div className="flex justify-end">
             <Button
               onClick={() => setStep(2)}
-              disabled={selectedBrandIds.length === 0}
+              disabled={selectedBrandIds.length === 0 && selectedCategoryIds.length === 0 && selectedProductIds.length === 0}
               className="gap-1.5"
             >
               Next <ChevronRight className="w-4 h-4" />
@@ -327,20 +332,9 @@ export default function NewCatalogLinkPage() {
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="title">
-              Link title <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="title"
-              placeholder="e.g. MuscleBlaze Range – FitLife Store"
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              This is for your reference — clients won&apos;t see it.
-            </p>
-          </div>
+          <p className="text-xs text-muted-foreground">
+            The link name will be auto-generated from your selection and today&apos;s date.
+          </p>
 
           <div className="flex items-center gap-3">
             <Button variant="outline" onClick={() => setStep(1)} className="gap-1.5">
@@ -348,7 +342,7 @@ export default function NewCatalogLinkPage() {
             </Button>
             <Button
               onClick={handleGenerate}
-              disabled={!title.trim() || submitting}
+              disabled={submitting}
               className="gap-1.5"
             >
               {submitting ? 'Generating…' : 'Generate Link'}

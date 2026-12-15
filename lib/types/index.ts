@@ -143,6 +143,8 @@ export interface Client {
   notes?: string
   active: boolean
   createdAt: string
+  updatedAt?: string
+  updatedBy?: string
   source: 'manual' | 'catalog'
 }
 

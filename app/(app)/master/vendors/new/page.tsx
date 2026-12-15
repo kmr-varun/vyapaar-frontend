@@ -40,8 +40,7 @@ export default function NewVendorPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!form.name.trim()) { setError('Vendor name is required.'); return }
-    if (!form.contactName.trim()) { setError('Contact name is required.'); return }
-    if (!/^\d{10}$/.test(form.mobile)) { setError('Enter a valid 10-digit mobile number.'); return }
+    if (form.mobile && !/^\d{10}$/.test(form.mobile)) { setError('Enter a valid 10-digit mobile number.'); return }
     setError('')
     setSaving(true)
     try {
@@ -83,11 +82,11 @@ export default function NewVendorPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label>Contact name <span className="text-destructive">*</span></Label>
+          <Label>Contact name <span className="text-muted-foreground text-xs font-normal">(optional)</span></Label>
           <Input value={form.contactName} onChange={e => setForm(f => ({ ...f, contactName: e.target.value }))} disabled={saving} />
         </div>
         <div className="space-y-1.5">
-          <Label>Mobile <span className="text-destructive">*</span></Label>
+          <Label>Mobile <span className="text-muted-foreground text-xs font-normal">(optional)</span></Label>
           <Input placeholder="10-digit number" value={form.mobile} onChange={e => setForm(f => ({ ...f, mobile: e.target.value }))} disabled={saving} />
         </div>
 
