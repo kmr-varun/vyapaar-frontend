@@ -34,8 +34,8 @@ export default function EditVendorPage() {
       setForm({
         name: v.name,
         gstin: v.gstin ?? '',
-        contactName: v.contactName,
-        mobile: v.mobile,
+        contactName: v.contactName ?? '',
+        mobile: v.mobile ?? '',
         email: v.email ?? '',
         address: v.address,
         paymentTerms: v.paymentTerms,

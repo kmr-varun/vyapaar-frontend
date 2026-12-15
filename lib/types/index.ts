@@ -31,6 +31,7 @@ export interface AuthSession {
 export interface Brand {
   id: string
   name: string
+  brandCode?: string
   logoUrl?: string
   slug: string
   active: boolean
@@ -84,7 +85,7 @@ export interface Variant {
   productId: string
   flavour: string
   packSize: number
-  packUnit: 'kg' | 'lb' | 'g' | 'mg' | 'ml' | 'L' | 'pcs'
+  packUnit: 'kg' | 'lbs' | 'gm' | 'mg' | 'ml' | 'lit' | 'pcs'
   packagingType?: PackagingType
   skuName?: string
   description?: string
@@ -101,9 +102,10 @@ export interface Variant {
 export interface Vendor {
   id: string
   name: string
+  vendorCode?: string
   gstin?: string
-  contactName: string
-  mobile: string
+  contactName?: string
+  mobile?: string
   email?: string
   address: string
   paymentTerms: string
@@ -148,8 +150,11 @@ export interface Client {
 export interface Unit {
   id: string
   name: string
+  unitCode?: string
   address: string
   gstin?: string
+  contactPerson?: string
+  contactNumber?: string
   active: boolean
 }
 

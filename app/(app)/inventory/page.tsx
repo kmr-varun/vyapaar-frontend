@@ -28,7 +28,7 @@ export default function StockViewPage() {
   const [search, setSearch] = useState('')
   const [brandFilter, setBrandFilter] = useState('all')
   const [unitFilter, setUnitFilter] = useState('all')
-  const [expiryFilter, setExpiryFilter] = useState<'all' | 'expiring-6m'>('all')
+  const [expiryFilter, setExpiryFilter] = useState<'all' | 'expiring-90d' | 'expiring-6m' | 'low-stock' | 'out-of-stock'>('all')
   const [sortKey, setSortKey] = useState<'default' | 'name' | 'qty'>('default')
   const [loading, setLoading] = useState(true)
 
@@ -48,7 +48,11 @@ export default function StockViewPage() {
       const matchSearch = !search || s.skuCode.toLowerCase().includes(search.toLowerCase()) || s.variantLabel.toLowerCase().includes(search.toLowerCase()) || s.productName.toLowerCase().includes(search.toLowerCase())
       const matchBrand = brandFilter === 'all' || s.brandName === brands.find(b => b.id === brandFilter)?.name
       const matchUnit = unitFilter === 'all' || s.unitId === unitFilter
-      const matchExpiry = expiryFilter === 'all' || (s.nearestExpiry != null && new Date(s.nearestExpiry) <= sixMonthsOut)
+      let matchExpiry = true
+      if (expiryFilter === 'expiring-6m') matchExpiry = s.nearestExpiry != null && new Date(s.nearestExpiry) <= sixMonthsOut
+      else if (expiryFilter === 'expiring-90d') matchExpiry = s.nearestExpiry != null && differenceInDays(new Date(s.nearestExpiry), now) <= 90 && differenceInDays(new Date(s.nearestExpiry), now) >= 0
+      else if (expiryFilter === 'low-stock') matchExpiry = s.availablePacks <= 12 && s.availablePacks > 0
+      else if (expiryFilter === 'out-of-stock') matchExpiry = s.availablePacks <= 0
       return matchSearch && matchBrand && matchUnit && matchExpiry
     })
     if (sortKey === 'name') result = [...result].sort((a, b) => a.productName.localeCompare(b.productName) || a.variantLabel.localeCompare(b.variantLabel))
@@ -154,12 +158,15 @@ export default function StockViewPage() {
             </SelectContent>
           </Select>
           <Select value={expiryFilter} onValueChange={(v) => v && setExpiryFilter(v as typeof expiryFilter)}>
-            <SelectTrigger className="w-44 h-8 text-sm">
-              <SelectValue>{(val: string) => val === 'expiring-6m' ? 'Expiring ≤ 6 months' : 'All expiry'}</SelectValue>
+            <SelectTrigger className="w-48 h-8 text-sm">
+              <SelectValue>{(val: string) => ({ all: 'All items', 'expiring-90d': 'Expiring ≤90 days', 'expiring-6m': 'Expiring ≤6 months', 'low-stock': 'Low stock', 'out-of-stock': 'Out of stock' }[val] ?? val)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All expiry</SelectItem>
-              <SelectItem value="expiring-6m">Expiring ≤ 6 months</SelectItem>
+              <SelectItem value="all">All items</SelectItem>
+              <SelectItem value="expiring-90d">Expiring ≤90 days</SelectItem>
+              <SelectItem value="expiring-6m">Expiring ≤6 months</SelectItem>
+              <SelectItem value="low-stock">Low stock (≤12 packs)</SelectItem>
+              <SelectItem value="out-of-stock">Out of stock</SelectItem>
             </SelectContent>
           </Select>
           <Select value={sortKey} onValueChange={(v) => v && setSortKey(v as typeof sortKey)}>

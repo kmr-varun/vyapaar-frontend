@@ -46,42 +46,42 @@ export const mockFlavours: Flavour[] = [
 
 // ==================== BRANDS ====================
 export const mockBrands: Brand[] = [
-  { id: 'br1', name: 'Optimum Nutrition', slug: 'optimum-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1', website: 'https://www.optimumnutrition.com' },
-  { id: 'br2', name: 'MuscleBlaze', slug: 'muscleblaze', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'br3', name: 'GNC', slug: 'gnc', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'br4', name: 'Avatar Nutrition', slug: 'avatar-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'br5', name: 'MyProtein', slug: 'myprotein', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'br1', name: 'Optimum Nutrition', brandCode: 'ON', slug: 'optimum-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1', website: 'https://www.optimumnutrition.com' },
+  { id: 'br2', name: 'MuscleBlaze', brandCode: 'MB', slug: 'muscleblaze', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'br3', name: 'GNC', brandCode: 'GNC', slug: 'gnc', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'br4', name: 'Avatar Nutrition', brandCode: 'AN', slug: 'avatar-nutrition', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'br5', name: 'MyProtein', brandCode: 'MP', slug: 'myprotein', logoUrl: undefined, active: true, createdAt: '2026-11-02T09:00:00Z', createdBy: 'u1', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== PRODUCTS ====================
 export const mockProducts: Product[] = [
-  { id: 'p1', brandId: 'br1', name: 'Gold Standard 100% Whey', productCode: 'PRD-0001', slug: 'gold-standard-100-whey', category: 'Whey Protein', description: 'The world\'s best-selling whey protein powder.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p2', brandId: 'br1', name: 'Gold Standard 100% Isolate', productCode: 'PRD-0002', slug: 'gold-standard-isolate', category: 'Isolate', description: 'Ultra-filtered whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p3', brandId: 'br2', name: 'Biozyme Performance Whey', productCode: 'PRD-0003', slug: 'biozyme-performance-whey', category: 'Whey Protein', description: 'Enhanced absorption with DigeZyme®.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p4', brandId: 'br2', name: 'Super Gainer XXL', productCode: 'PRD-0004', slug: 'super-gainer-xxl', category: 'Mass Gainer', description: 'High-calorie mass gainer for hard gainers.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p5', brandId: 'br4', name: 'ISO Pure', productCode: 'PRD-0005', slug: 'iso-pure', category: 'Isolate', description: 'Zero carb whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'p6', brandId: 'br3', name: 'Triple Strength Fish Oil', productCode: 'PRD-0006', slug: 'triple-strength-fish-oil', category: 'Vitamins & Health', description: 'Omega-3 fish oil supplement.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p1', brandId: 'br1', name: 'Gold Standard 100% Whey', productCode: 'ON-GSW', slug: 'gold-standard-100-whey', category: 'Whey Protein', description: 'The world\'s best-selling whey protein powder.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p2', brandId: 'br1', name: 'Gold Standard 100% Isolate', productCode: 'ON-GSI', slug: 'gold-standard-isolate', category: 'Isolate', description: 'Ultra-filtered whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p3', brandId: 'br2', name: 'Biozyme Performance Whey', productCode: 'MB-BPW', slug: 'biozyme-performance-whey', category: 'Whey Protein', description: 'Enhanced absorption with DigeZyme®.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p4', brandId: 'br2', name: 'Super Gainer XXL', productCode: 'MB-SGX', slug: 'super-gainer-xxl', category: 'Mass Gainer', description: 'High-calorie mass gainer for hard gainers.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p5', brandId: 'br4', name: 'ISO Pure', productCode: 'AN-IP', slug: 'iso-pure', category: 'Isolate', description: 'Zero carb whey protein isolate.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'p6', brandId: 'br3', name: 'Triple Strength Fish Oil', productCode: 'GNC-TSF', slug: 'triple-strength-fish-oil', category: 'Vitamins & Health', description: 'Omega-3 fish oil supplement.', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== VARIANTS ====================
 export const mockVariants: Variant[] = [
-  { id: 'v1', productId: 'p1', flavour: 'Double Rich Chocolate', packSize: 2, packUnit: 'lb', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Double Rich Chocolate - 2lb', mrp: 2799, skuCode: 'ON-GSW-DRC', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'v2', productId: 'p1', flavour: 'Double Rich Chocolate', packSize: 5, packUnit: 'lb', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Double Rich Chocolate - 5lb', mrp: 5999, skuCode: 'ON-GSW-DRC-5', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'v3', productId: 'p1', flavour: 'Vanilla Ice Cream', packSize: 5, packUnit: 'lb', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Vanilla Ice Cream - 5lb', mrp: 5999, skuCode: 'ON-GSW-VIC', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'v4', productId: 'p2', flavour: 'Chocolate Bliss', packSize: 1.6, packUnit: 'lb', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Isolate - Chocolate Bliss - 1.6lb', mrp: 3299, skuCode: 'ON-GSI-CHB', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v1', productId: 'p1', flavour: 'Double Rich Chocolate', packSize: 2, packUnit: 'lbs', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Double Rich Chocolate - 2lb', mrp: 2799, skuCode: 'ON-GSW-DRC', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v2', productId: 'p1', flavour: 'Double Rich Chocolate', packSize: 5, packUnit: 'lbs', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Double Rich Chocolate - 5lb', mrp: 5999, skuCode: 'ON-GSW-DRC-5', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v3', productId: 'p1', flavour: 'Vanilla Ice Cream', packSize: 5, packUnit: 'lbs', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Whey - Vanilla Ice Cream - 5lb', mrp: 5999, skuCode: 'ON-GSW-VIC', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v4', productId: 'p2', flavour: 'Chocolate Bliss', packSize: 1.6, packUnit: 'lbs', packagingType: 'tub', skuName: 'Optimum Nutrition - Gold Standard 100% Isolate - Chocolate Bliss - 1.6lb', mrp: 3299, skuCode: 'ON-GSI-CHB', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
   { id: 'v5', productId: 'p3', flavour: 'Rich Chocolate', packSize: 1, packUnit: 'kg', packagingType: 'pouch', skuName: 'MuscleBlaze - Biozyme Performance Whey - Rich Chocolate - 1kg', mrp: 2699, skuCode: 'MB-BPW-RC', unitsPerCarton: 12, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
   { id: 'v6', productId: 'p3', flavour: 'Cookies & Cream', packSize: 2, packUnit: 'kg', packagingType: 'pouch', skuName: 'MuscleBlaze - Biozyme Performance Whey - Cookies & Cream - 2kg', mrp: 4799, skuCode: 'MB-BPW-CC', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
   { id: 'v7', productId: 'p4', flavour: 'Chocolate', packSize: 3, packUnit: 'kg', packagingType: 'box', skuName: 'MuscleBlaze - Super Gainer XXL - Chocolate - 3kg', mrp: 1999, skuCode: 'MB-SGX-CHO', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'v8', productId: 'p5', flavour: 'Chocolate', packSize: 5, packUnit: 'lb', packagingType: 'tub', skuName: 'Avatar Nutrition - ISO Pure - Chocolate - 5lb', mrp: 6499, skuCode: 'AV-ISO-CHO', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'v9', productId: 'p5', flavour: 'Strawberry', packSize: 5, packUnit: 'lb', packagingType: 'tub', skuName: 'Avatar Nutrition - ISO Pure - Strawberry - 5lb', mrp: 6499, skuCode: 'AV-ISO-STR', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v8', productId: 'p5', flavour: 'Chocolate', packSize: 5, packUnit: 'lbs', packagingType: 'tub', skuName: 'Avatar Nutrition - ISO Pure - Chocolate - 5lb', mrp: 6499, skuCode: 'AV-ISO-CHO', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'v9', productId: 'p5', flavour: 'Strawberry', packSize: 5, packUnit: 'lbs', packagingType: 'tub', skuName: 'Avatar Nutrition - ISO Pure - Strawberry - 5lb', mrp: 6499, skuCode: 'AV-ISO-STR', unitsPerCarton: 6, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
   { id: 'v10', productId: 'p6', flavour: 'Unflavoured', packSize: 90, packUnit: 'pcs', packagingType: 'bottle', skuName: 'GNC - Triple Strength Fish Oil - Unflavoured - 90pcs', mrp: 1299, skuCode: 'GNC-TFO-UNF', unitsPerCarton: 24, active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== VENDORS ====================
 export const mockVendors: Vendor[] = [
-  { id: 'vnd1', name: 'Nutritech Distributors', gstin: '27AABCN1234F1Z5', contactName: 'Kapil Narayan', mobile: '9900112233', email: 'kapil@nutritech.in', address: 'Plot 14, MIDC, Pune 411019', paymentTerms: 'Net 30', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'vnd2', name: 'HealthSupply Co.', gstin: '07AABCH5678G1Z2', contactName: 'Sunita Rao', mobile: '9900112244', email: 'sunita@healthsupply.in', address: '23 Nehru Place, New Delhi 110019', paymentTerms: 'Net 15', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
-  { id: 'vnd3', name: 'FitnessPro Wholesale', gstin: '29AABCF9012H1Z9', contactName: 'Rajan Iyer', mobile: '9900112255', address: '45 Rajaji Nagar, Bangalore 560010', paymentTerms: 'Advance', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'vnd1', name: 'Nutritech Distributors', vendorCode: 'ND', gstin: '27AABCN1234F1Z5', contactName: 'Kapil Narayan', mobile: '9900112233', email: 'kapil@nutritech.in', address: 'Plot 14, MIDC, Pune 411019', paymentTerms: 'Net 30', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'vnd2', name: 'HealthSupply Co.', vendorCode: 'HSC', gstin: '07AABCH5678G1Z2', contactName: 'Sunita Rao', mobile: '9900112244', email: 'sunita@healthsupply.in', address: '23 Nehru Place, New Delhi 110019', paymentTerms: 'Net 15', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
+  { id: 'vnd3', name: 'FitnessPro Wholesale', vendorCode: 'FPW', gstin: '29AABCF9012H1Z9', contactName: 'Rajan Iyer', mobile: '9900112255', address: '45 Rajaji Nagar, Bangalore 560010', paymentTerms: 'Advance', active: true, createdAt: '2026-11-02T09:00:00Z', updatedAt: '2026-11-02T09:00:00Z', updatedBy: 'u1' },
 ]
 
 // ==================== VENDOR PRICE RULES ====================
@@ -104,8 +104,8 @@ export const mockClients: Client[] = [
 
 // ==================== WAREHOUSE ====================
 export const mockUnits: Unit[] = [
-  { id: 'unit1', name: 'Unit 1 - Andheri', address: 'Plot 5, MIDC Andheri East, Mumbai 400093', gstin: '27AABCR1234C1Z4', active: true },
-  { id: 'unit2', name: 'Unit 2 - Bhiwandi', address: 'Sector 7, Bhiwandi Warehousing Complex, Bhiwandi 421302', gstin: '27AABCR1234C1Z5', active: true },
+  { id: 'unit1', name: 'Unit 1 - Andheri', unitCode: 'U1', address: 'Plot 5, MIDC Andheri East, Mumbai 400093', gstin: '27AABCR1234C1Z4', contactPerson: 'Rahul Sharma', contactNumber: '9820001122', active: true },
+  { id: 'unit2', name: 'Unit 2 - Bhiwandi', unitCode: 'U2', address: 'Sector 7, Bhiwandi Warehousing Complex, Bhiwandi 421302', gstin: '27AABCR1234C1Z5', contactPerson: 'Priya Mehta', contactNumber: '9820003344', active: true },
 ]
 
 export const mockFloors: Floor[] = [

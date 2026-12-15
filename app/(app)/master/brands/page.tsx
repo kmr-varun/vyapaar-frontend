@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
+import { Label } from '@/components/ui/label'
 import {
   Plus,
   Search,
@@ -36,7 +37,6 @@ import {
   MoreHorizontal,
   Eye,
   EyeOff,
-  ExternalLink,
 } from 'lucide-react'
 import { format } from 'date-fns'
 
@@ -67,7 +67,7 @@ function BrandAvatar({ brand }: { brand: Brand }) {
 function SkeletonRow() {
   return (
     <TableRow>
-      {Array.from({ length: 5 }).map((_, i) => (
+      {Array.from({ length: 6 }).map((_, i) => (
         <TableCell key={i}>
           <div className="h-4 rounded bg-muted animate-pulse w-3/4" />
         </TableCell>
@@ -165,55 +165,50 @@ export default function BrandsPage() {
       </div>
 
       {/* Filter toolbar */}
-      <div className="flex items-center gap-2.5 flex-wrap">
-        <div className="relative flex-1 min-w-48 max-w-xs">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-          <Input
-            placeholder="Search brands…"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="pl-8 h-9 text-sm"
-          />
+      <div className="flex items-end gap-2.5 flex-wrap">
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Search</Label>
+          <div className="relative min-w-48 max-w-xs">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            <Input
+              placeholder="Search brands…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-8 h-9 text-sm"
+            />
+          </div>
         </div>
-        <Select
-          value={sortBy}
-          onValueChange={v => v && setSortBy(v as typeof sortBy)}
-        >
-          <SelectTrigger className="w-36 h-9 text-sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="az">A → Z</SelectItem>
-            <SelectItem value="za">Z → A</SelectItem>
-            <SelectItem value="newest">Newest first</SelectItem>
-            <SelectItem value="oldest">Oldest first</SelectItem>
-            <SelectItem value="least-updated">Least recently updated</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select
-          value={statusFilter}
-          onValueChange={v => v && setStatusFilter(v as typeof statusFilter)}
-        >
-          <SelectTrigger className="w-32 h-9 text-sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Sort By</Label>
+          <Select value={sortBy} onValueChange={v => v && setSortBy(v as typeof sortBy)}>
+            <SelectTrigger className="w-44 h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="az">A → Z</SelectItem>
+              <SelectItem value="za">Z → A</SelectItem>
+              <SelectItem value="newest">Newest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+              <SelectItem value="least-updated">Least recently updated</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Status</Label>
+          <Select value={statusFilter} onValueChange={v => v && setStatusFilter(v as typeof statusFilter)}>
+            <SelectTrigger className="w-32 h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         {(search || statusFilter !== 'active' || sortBy !== 'az') && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground h-9"
-            onClick={() => { setSearch(''); setStatusFilter('active'); setSortBy('az') }}
-          >
+          <Button variant="ghost" size="sm" className="text-muted-foreground h-9 self-end"
+            onClick={() => { setSearch(''); setStatusFilter('active'); setSortBy('az') }}>
             Clear
           </Button>
         )}
-        <span className="ml-auto text-sm text-muted-foreground shrink-0">
+        <span className="ml-auto text-sm text-muted-foreground shrink-0 self-end pb-1">
           {filtered.length} {filtered.length === 1 ? 'brand' : 'brands'}
         </span>
       </div>
@@ -229,10 +224,10 @@ export default function BrandsPage() {
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="w-10 pl-4" />
+                <TableHead className="pl-4 w-28">Brand Code</TableHead>
                 <TableHead>Brand</TableHead>
-                <TableHead>Website</TableHead>
-                <TableHead>Last Updated</TableHead>
+                <TableHead>Updated On</TableHead>
+                <TableHead>Updated By</TableHead>
                 <TableHead className="w-24">Status</TableHead>
                 <TableHead className="w-10 pr-4" />
               </TableRow>
@@ -265,31 +260,18 @@ export default function BrandsPage() {
                     className={!brand.active ? 'opacity-50' : undefined}
                   >
                     <TableCell className="pl-4">
-                      <BrandAvatar brand={brand} />
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {brand.brandCode ?? '—'}
+                      </span>
                     </TableCell>
                     <TableCell className="font-medium">{brand.name}</TableCell>
-                    <TableCell>
-                      {brand.website ? (
-                        <a
-                          href={brand.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-[160px] truncate"
-                        >
-                          {brand.website.replace(/^https?:\/\//, '')}
-                          <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />
-                        </a>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
+                    <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                      {fmtDate(brand.updatedAt)}
                     </TableCell>
-                    <TableCell>
-                      <div className="text-sm">{fmtDate(brand.updatedAt)}</div>
-                      {brand.updatedBy && userMap[brand.updatedBy] && (
-                        <div className="text-[11px] text-muted-foreground mt-0.5">
-                          {userMap[brand.updatedBy].split(' ')[0]}
-                        </div>
-                      )}
+                    <TableCell className="text-sm text-muted-foreground">
+                      {brand.updatedBy && userMap[brand.updatedBy]
+                        ? userMap[brand.updatedBy].split(' ')[0]
+                        : '—'}
                     </TableCell>
                     <TableCell>
                       <Badge

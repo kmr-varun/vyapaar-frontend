@@ -14,10 +14,24 @@ export async function getVendor(id: string): Promise<Vendor> {
   return v
 }
 
+function generateVendorCode(name: string): string {
+  const words = name.replace(/[^a-zA-Z\s]/g, '').split(/\s+/).filter(Boolean)
+  const code = words.length === 1
+    ? name.slice(0, Math.min(3, name.length)).toUpperCase()
+    : words.map(w => w[0].toUpperCase()).join('')
+  let candidate = code
+  let seq = 1
+  while (mockVendors.some(v => v.vendorCode === candidate)) {
+    candidate = `${code}${seq++}`
+  }
+  return candidate
+}
+
 export async function createVendor(data: Omit<Vendor, 'id' | 'active' | 'createdAt' | 'updatedAt' | 'updatedBy'>, createdBy?: string): Promise<Vendor> {
   await delay(400)
   const now = nowISO()
-  const vendor: Vendor = { id: generateId(), active: true, createdAt: now, updatedAt: now, updatedBy: createdBy, ...data }
+  const vendorCode = generateVendorCode(data.name)
+  const vendor: Vendor = { id: generateId(), vendorCode, active: true, createdAt: now, updatedAt: now, updatedBy: createdBy, ...data }
   mockVendors.push(vendor)
   return vendor
 }

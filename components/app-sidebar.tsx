@@ -174,7 +174,7 @@ export function AppSidebar({
     roles: ['admin', 'sub-admin', 'floor-manager', 'accountant'],
     children: [
       { label: 'Stock View', href: '/inventory', icon: Boxes, roles: ['admin', 'sub-admin', 'floor-manager', 'accountant'] },
-      { label: 'Purchases & GRN', href: '/inventory/purchases', icon: PackageCheck, roles: ['admin', 'sub-admin', 'floor-manager'] },
+      { label: 'Purchases', href: '/inventory/purchases', icon: PackageCheck, roles: ['admin', 'sub-admin', 'floor-manager'] },
       { label: 'Transfers', href: '/inventory/transfers', icon: ArrowLeftRight, roles: ['admin', 'sub-admin', 'floor-manager'] },
       { label: 'Adjustments', href: '/inventory/adjustments', icon: ClipboardCheck, roles: ['admin', 'sub-admin', 'floor-manager'] },
     ],
@@ -242,7 +242,7 @@ export function AppSidebar({
           />
           <NavLink item={inventoryItem} onClose={onMobileClose} />
           <NavLink
-            item={{ label: 'Catalog Links', href: '/catalog-links', icon: Link2, roles: ['admin', 'sub-admin'] }}
+            item={{ label: 'Catalogue Links', href: '/catalog-links', icon: Link2, roles: ['admin', 'sub-admin'] }}
             onClose={onMobileClose}
           />
           <NavLink

@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, AlertTriangle } from 'lucide-react'
+import { Plus, AlertTriangle, Search } from 'lucide-react'
 import { format } from 'date-fns'
 import { Card } from '@/components/ui/card'
 import {
@@ -31,6 +31,14 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   'putaway-done': { label: 'Put Away', className: 'bg-green-500/15 text-green-600 border-green-500/30' },
 }
 
+function purchaseCode(p: Purchase, vendorMap: Record<string, Vendor>): string {
+  const v = vendorMap[p.vendorId]
+  const d = new Date(p.vendorInvoiceDate)
+  const mon = d.toLocaleString('en', { month: 'short' }).toUpperCase()
+  const vc = v?.vendorCode ?? v?.name.slice(0, 3).toUpperCase() ?? 'UNK'
+  return `${String(d.getDate()).padStart(2, '0')}${mon}${d.getFullYear()}-${vc}`
+}
+
 interface GRNLineForm { purchaseLineId: string; variantId: string; variantLabel: string; expectedCartons: number; expectedPacks: number; receivedCartons: number; receivedPacks: number; shortQty: number; damagedQty: number; batch: string; expiry: string }
 
 export default function PurchasesPage() {
@@ -44,6 +52,8 @@ export default function PurchasesPage() {
   const [units, setUnits] = useState<Unit[]>([])
   const [floors, setFloors] = useState<Floor[]>([])
   const [loading, setLoading] = useState(true)
+  const [purchaseSearch, setPurchaseSearch] = useState('')
+  const [purchaseSort, setPurchaseSort] = useState<'newest' | 'oldest'>('newest')
 
   const [grnDialog, setGRNDialog] = useState<Purchase | null>(null)
   const [grnFloorId, setGRNFloorId] = useState('')
@@ -124,11 +134,24 @@ export default function PurchasesPage() {
   if (loading) return <div className="flex h-screen items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>
 
   const pendingGRN = purchases.filter(p => p.status === 'grn-pending')
+  const vendorMap = Object.fromEntries(vendors.map(v => [v.id, v]))
+
+  const filteredPurchases = purchases
+    .filter(p => {
+      if (!purchaseSearch) return true
+      const q = purchaseSearch.toLowerCase()
+      const vendor = vendorMap[p.vendorId]
+      return p.vendorInvoiceNumber.toLowerCase().includes(q) || (vendor?.name ?? '').toLowerCase().includes(q)
+    })
+    .sort((a, b) => {
+      const diff = new Date(a.vendorInvoiceDate).getTime() - new Date(b.vendorInvoiceDate).getTime()
+      return purchaseSort === 'newest' ? -diff : diff
+    })
 
   return (
     <div className="flex flex-col h-full">
       <div className="px-6 py-4 border-b border-border">
-        <h1 className="text-xl font-semibold">Purchases &amp; GRN</h1>
+        <h1 className="text-xl font-semibold">Purchases</h1>
         <p className="text-sm text-muted-foreground">Inward stock from vendors</p>
       </div>
 
@@ -150,34 +173,51 @@ export default function PurchasesPage() {
             )}
           </div>
 
-          <TabsContent value="purchases">
+          <TabsContent value="purchases" className="space-y-3 mt-4">
+            {/* Search + Sort toolbar */}
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="relative flex-1 max-w-xs">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+                <Input placeholder="Invoice # or vendor…" value={purchaseSearch} onChange={e => setPurchaseSearch(e.target.value)} className="pl-8 h-9 text-sm" />
+              </div>
+              <Select value={purchaseSort} onValueChange={v => v && setPurchaseSort(v as 'newest' | 'oldest')}>
+                <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">Newest first</SelectItem>
+                  <SelectItem value="oldest">Oldest first</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="ml-auto text-sm text-muted-foreground">{filteredPurchases.length} purchase{filteredPurchases.length !== 1 ? 's' : ''}</span>
+            </div>
             <Card className="overflow-hidden p-0">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="pl-4">Invoice #</TableHead>
+                    <TableHead className="pl-4">Purchase Code</TableHead>
+                    <TableHead>Invoice #</TableHead>
+                    <TableHead>Receiving Date</TableHead>
                     <TableHead>Vendor</TableHead>
-                    <TableHead>Date</TableHead>
                     <TableHead>Unit</TableHead>
-                    <TableHead className="text-right">Lines</TableHead>
+                    <TableHead className="text-right">Products</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="pr-4">Action</TableHead>
+                    <TableHead className="pr-4">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {purchases.length === 0 ? (
+                  {filteredPurchases.length === 0 ? (
                     <TableRow className="hover:bg-transparent">
-                      <TableCell colSpan={7} className="text-center py-16 text-muted-foreground">No purchases yet</TableCell>
+                      <TableCell colSpan={8} className="text-center py-16 text-muted-foreground">No purchases yet</TableCell>
                     </TableRow>
-                  ) : purchases.map(p => {
-                    const vendor = vendors.find(v => v.id === p.vendorId)
+                  ) : filteredPurchases.map(p => {
+                    const vendor = vendorMap[p.vendorId]
                     const unit = units.find(u => u.id === p.unitId)
                     const cfg = statusConfig[p.status] ?? statusConfig['draft']
                     return (
                       <TableRow key={p.id}>
-                        <TableCell className="pl-4 font-mono text-xs">{p.vendorInvoiceNumber}</TableCell>
-                        <TableCell className="font-medium">{vendor?.name ?? p.vendorId}</TableCell>
+                        <TableCell className="pl-4 font-mono text-xs font-medium">{purchaseCode(p, vendorMap)}</TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">{p.vendorInvoiceNumber}</TableCell>
                         <TableCell className="text-muted-foreground text-sm">{fmtDate(p.vendorInvoiceDate)}</TableCell>
+                        <TableCell className="font-medium">{vendor?.name ?? p.vendorId}</TableCell>
                         <TableCell className="text-muted-foreground text-sm">{unit?.name ?? p.unitId}</TableCell>
                         <TableCell className="text-right tabular-nums">{p.lines.length}</TableCell>
                         <TableCell><Badge variant="outline" className={`text-[10px] ${cfg.className}`}>{cfg.label}</Badge></TableCell>

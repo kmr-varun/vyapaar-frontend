@@ -16,7 +16,15 @@ import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ChevronRight, Sparkles } from 'lucide-react'
 
-const PACK_UNITS: Variant['packUnit'][] = ['kg', 'lb', 'g', 'mg', 'ml', 'L', 'pcs']
+const PACK_UNITS: { value: Variant['packUnit']; label: string }[] = [
+  { value: 'kg', label: 'Kilograms (kg)' },
+  { value: 'lbs', label: 'Pounds (lbs)' },
+  { value: 'gm', label: 'Gram (gm)' },
+  { value: 'mg', label: 'Milligram (mg)' },
+  { value: 'ml', label: 'Milli-Liters (ml)' },
+  { value: 'lit', label: 'Litres (lit)' },
+  { value: 'pcs', label: 'Pieces (pcs)' },
+]
 const PACKAGING_TYPES: { value: PackagingType; label: string }[] = [
   { value: 'jar', label: 'Jar' },
   { value: 'pouch', label: 'Pouch' },
@@ -166,7 +174,7 @@ export default function EditVariantPage() {
           <Label>Unit <span className="text-destructive">*</span></Label>
           <Select value={form.packUnit} onValueChange={v => setForm(f => ({ ...f, packUnit: v as Variant['packUnit'] }))}>
             <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>{PACK_UNITS.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+            <SelectContent>{PACK_UNITS.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
           </Select>
         </div>
 

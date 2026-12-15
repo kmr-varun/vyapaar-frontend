@@ -11,9 +11,11 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
-import { Plus, CheckCircle2, XCircle } from 'lucide-react'
+import { Plus, CheckCircle2, XCircle, Search, X } from 'lucide-react'
 import { format } from 'date-fns'
 import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
@@ -40,6 +42,8 @@ export default function AdjustmentsPage() {
   const [loading, setLoading] = useState(true)
 
   const [rejectDialogId, setRejectDialogId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest')
 
   useEffect(() => {
     Promise.all([getAdjustments(), getAllBins(), getVariants()]).then(([a, b, v]) => {
@@ -49,6 +53,24 @@ export default function AdjustmentsPage() {
       setLoading(false)
     })
   }, [])
+
+  const variantMap = Object.fromEntries(variants.map(v => [v.id, v]))
+  const binMap = Object.fromEntries(bins.map(b => [b.id, b]))
+
+  function applyFilters(data: StockAdjustment[]) {
+    return data
+      .filter(a => {
+        if (!search) return true
+        const q = search.toLowerCase()
+        const v = variantMap[a.variantId]
+        const b = binMap[a.binId]
+        return (v?.skuCode ?? '').toLowerCase().includes(q) || (b?.code ?? '').toLowerCase().includes(q)
+      })
+      .sort((a, b) => {
+        const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        return sortBy === 'newest' ? -diff : diff
+      })
+  }
 
   const pending = adjustments.filter(a => a.status === 'pending')
 
@@ -67,14 +89,16 @@ export default function AdjustmentsPage() {
   if (loading) return <div className="flex h-screen items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>
 
   function AdjustmentTable({ data }: { data: StockAdjustment[] }) {
+    const rows = applyFilters(data)
     return (
       <Card className="overflow-hidden p-0">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="pl-4">Variant</TableHead>
-              <TableHead>Bin</TableHead>
-              <TableHead className="text-right">Qty Change</TableHead>
+              <TableHead className="pl-4">ID</TableHead>
+              <TableHead>Product SKU</TableHead>
+              <TableHead>Location</TableHead>
+              <TableHead className="text-right">QTY Change (Pcs)</TableHead>
               <TableHead>Reason</TableHead>
               <TableHead>Requested By</TableHead>
               <TableHead>Date</TableHead>
@@ -83,20 +107,21 @@ export default function AdjustmentsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.length === 0 ? (
+            {rows.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={canApprove ? 8 : 7} className="text-center py-16 text-muted-foreground">No adjustments</TableCell>
+                <TableCell colSpan={canApprove ? 9 : 8} className="text-center py-16 text-muted-foreground">No adjustments</TableCell>
               </TableRow>
-            ) : data.map(a => {
-              const variant = variants.find(v => v.id === a.variantId)
-              const bin = bins.find(b => b.id === a.binId)
+            ) : rows.map(a => {
+              const variant = variantMap[a.variantId]
+              const bin = binMap[a.binId]
               const cfg = statusConfig[a.status] ?? {}
               return (
                 <TableRow key={a.id}>
-                  <TableCell className="pl-4 text-sm">{variant ? `${variant.flavour} ${variant.packSize}${variant.packUnit}` : a.variantId}</TableCell>
+                  <TableCell className="pl-4 font-mono text-xs">{a.id.slice(0, 8)}</TableCell>
+                  <TableCell className="font-mono text-xs font-medium">{variant?.skuCode ?? a.variantId}</TableCell>
                   <TableCell className="font-mono text-xs">{bin?.code ?? a.binId}</TableCell>
                   <TableCell className="text-right">
-                    <span className={`font-medium ${a.qty >= 0 ? 'text-green-600' : 'text-destructive'}`}>
+                    <span className={`font-medium tabular-nums ${a.qty >= 0 ? 'text-green-600' : 'text-destructive'}`}>
                       {a.qty >= 0 ? '+' : ''}{a.qty}
                     </span>
                   </TableCell>
@@ -107,12 +132,12 @@ export default function AdjustmentsPage() {
                   {canApprove && (
                     <TableCell className="pr-4">
                       {a.status === 'pending' && (
-                        <div className="flex gap-1.5">
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-green-600 hover:text-green-700" title="Approve" onClick={() => handleApprove(a.id)}>
-                            <CheckCircle2 className="w-4 h-4" />
+                        <div className="flex items-center gap-1.5">
+                          <Button size="sm" variant="outline" className="h-7 text-xs text-green-600 border-green-500/30 hover:bg-green-500/10" onClick={() => handleApprove(a.id)}>
+                            Approve
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive/80" title="Reject" onClick={() => setRejectDialogId(a.id)}>
-                            <XCircle className="w-4 h-4" />
+                          <Button size="sm" variant="destructive" className="h-7 text-xs" onClick={() => setRejectDialogId(a.id)}>
+                            Reject
                           </Button>
                         </div>
                       )}
@@ -141,7 +166,26 @@ export default function AdjustmentsPage() {
         </Link>
       </div>
 
-      <div className="px-6 py-4">
+      <div className="px-6 py-4 space-y-4">
+        {/* Filter toolbar */}
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="relative flex-1 max-w-xs">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            <Input placeholder="SKU or bin…" value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-9 text-sm" />
+          </div>
+          <Select value={sortBy} onValueChange={v => v && setSortBy(v as 'newest' | 'oldest')}>
+            <SelectTrigger className="w-36 h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+            </SelectContent>
+          </Select>
+          {search && (
+            <Button variant="ghost" size="sm" className="text-muted-foreground h-9 gap-1" onClick={() => setSearch('')}>
+              <X className="w-3.5 h-3.5" /> Clear
+            </Button>
+          )}
+        </div>
         <Tabs defaultValue="pending">
           <TabsList className="mb-4">
             <TabsTrigger value="pending">

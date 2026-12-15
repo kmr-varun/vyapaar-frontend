@@ -16,7 +16,15 @@ import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ChevronRight, Sparkles, Upload, X } from 'lucide-react'
 
-const PACK_UNITS: Variant['packUnit'][] = ['kg', 'lb', 'g', 'mg', 'ml', 'L', 'pcs']
+const PACK_UNITS: { value: Variant['packUnit']; label: string }[] = [
+  { value: 'kg',  label: 'Kilograms (kg)' },
+  { value: 'lbs', label: 'Pounds (lbs)' },
+  { value: 'gm',  label: 'Gram (gm)' },
+  { value: 'mg',  label: 'Milligram (mg)' },
+  { value: 'ml',  label: 'Milli-Liters (ml)' },
+  { value: 'lit', label: 'Litres (lit)' },
+  { value: 'pcs', label: 'Pieces (pcs)' },
+]
 
 const PACKAGING_TYPES: { value: PackagingType; label: string }[] = [
   { value: 'jar', label: 'Jar' },
@@ -31,7 +39,12 @@ function initials(s: string): string {
   return s.trim().split(/[\s\-\/]+/).map(w => w[0] ?? '').join('').toUpperCase()
 }
 
-function buildSkuCode(brandName: string, productName: string, flavour: string, packSize?: string, packUnit?: string): string {
+function buildSkuCode(productCodeOrBrandProduct: string, flavour: string, packSize?: string, packUnit?: string): string {
+  const packPart = packSize && packUnit ? `${packSize}${packUnit}` : ''
+  return [productCodeOrBrandProduct, flavour ? initials(flavour) : '', packPart].filter(Boolean).join('-')
+}
+
+function buildSkuCodeFallback(brandName: string, productName: string, flavour: string, packSize?: string, packUnit?: string): string {
   const packPart = packSize && packUnit ? `${packSize}${packUnit}` : ''
   return [initials(brandName), initials(productName), flavour ? initials(flavour) : '', packPart].filter(Boolean).join('-')
 }
@@ -79,7 +92,9 @@ export default function NewVariantPage() {
   useEffect(() => {
     if (skuManuallyEdited) return
     if (!selectedProduct) return
-    setForm(f => ({ ...f, skuCode: buildSkuCode(selectedBrand?.name ?? '', selectedProduct.name, f.flavour, f.packSize, f.packUnit) }))
+    const prefix = selectedProduct.productCode
+      || buildSkuCodeFallback(selectedBrand?.name ?? '', selectedProduct.name, '', '', '').split('-').slice(0, 2).join('-')
+    setForm(f => ({ ...f, skuCode: buildSkuCode(prefix, f.flavour, f.packSize, f.packUnit) }))
   }, [form.productId, form.flavour, form.packSize, form.packUnit, selectedProduct, selectedBrand, skuManuallyEdited])
 
   // Auto-generate SKU name when product/flavour/size/unit changes
@@ -109,7 +124,9 @@ export default function NewVariantPage() {
     setError('')
     setSaving(true)
     try {
-      const fallbackSku = buildSkuCode(selectedBrand?.name ?? '', selectedProduct?.name ?? '', form.flavour, form.packSize, form.packUnit)
+      const prefix = selectedProduct?.productCode
+        || buildSkuCodeFallback(selectedBrand?.name ?? '', selectedProduct?.name ?? '', '', '', '').split('-').slice(0, 2).join('-')
+      const fallbackSku = buildSkuCode(prefix, form.flavour, form.packSize, form.packUnit)
       await createVariant({
         productId: form.productId,
         flavour: form.flavour.trim(),
@@ -178,7 +195,7 @@ export default function NewVariantPage() {
         {selectedProduct && (
           <div className="space-y-1.5">
             <Label>Product Code <span className="text-xs text-muted-foreground font-normal">(auto)</span></Label>
-            <Input value={selectedProduct.slug.toUpperCase()} readOnly className="bg-muted/40 text-muted-foreground cursor-default font-mono text-xs" />
+            <Input value={selectedProduct.productCode ?? selectedProduct.slug.toUpperCase()} readOnly className="bg-muted/40 text-muted-foreground cursor-default font-mono text-xs" />
           </div>
         )}
 
@@ -215,8 +232,8 @@ export default function NewVariantPage() {
         <div className="space-y-1.5">
           <Label>Unit <span className="text-destructive">*</span></Label>
           <Select value={form.packUnit} onValueChange={v => setForm(f => ({ ...f, packUnit: v as Variant['packUnit'] }))}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>{PACK_UNITS.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+            <SelectTrigger><SelectValue>{(val: string) => PACK_UNITS.find(u => u.value === val)?.label ?? val}</SelectValue></SelectTrigger>
+            <SelectContent>{PACK_UNITS.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent>
           </Select>
         </div>
 

@@ -71,7 +71,7 @@ export default function CatalogLinksPage() {
     <div className="p-6 space-y-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-lg font-semibold">Catalog Links</h1>
+          <h1 className="text-lg font-semibold">Catalogue Links</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {activeCount} active · expire after 24 hours
           </p>

@@ -17,6 +17,16 @@ export async function getProduct(id: string): Promise<Product> {
   return p
 }
 
+function nameInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(w => /[a-zA-Z]/.test(w))
+    .map(w => w.replace(/[^a-zA-Z]/g, '')[0] ?? '')
+    .filter(Boolean)
+    .join('')
+    .toUpperCase()
+}
+
 export async function createProduct(data: {
   brandId: string
   name: string
@@ -29,8 +39,18 @@ export async function createProduct(data: {
 }): Promise<Product> {
   await delay(400)
   const slug = data.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-  const seq = String(mockProducts.length + 1).padStart(4, '0')
-  const productCode = `PRD-${seq}`
+  // Generate code = BrandInitials-ProductNameInitials
+  const { mockBrands } = await import('../mock-data')
+  const brand = mockBrands.find(b => b.id === data.brandId)
+  const brandCode = brand?.brandCode ?? nameInitials(brand?.name ?? '')
+  const productInitials = nameInitials(data.name)
+  let productCode = `${brandCode}-${productInitials}`
+  // Ensure uniqueness
+  let seq = 2
+  const base = productCode
+  while (mockProducts.some(p => p.productCode === productCode)) {
+    productCode = `${base}${seq++}`
+  }
   const now = nowISO()
   const product: Product = {
     id: generateId(),

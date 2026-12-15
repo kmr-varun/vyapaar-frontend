@@ -22,11 +22,26 @@ export type CreateBrandData = {
   internalRemarks?: string
 }
 
+function generateBrandCode(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean)
+  const code = words.length === 1
+    ? name.slice(0, Math.min(3, name.length)).toUpperCase()
+    : words.map(w => w[0].toUpperCase()).join('')
+  // Ensure uniqueness by appending seq if needed
+  let candidate = code
+  let seq = 1
+  while (mockBrands.some(b => b.brandCode === candidate)) {
+    candidate = `${code}${seq++}`
+  }
+  return candidate
+}
+
 export async function createBrand(data: CreateBrandData, createdBy?: string): Promise<Brand> {
   await delay(400)
   const slug = data.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+  const brandCode = generateBrandCode(data.name)
   const now = nowISO()
-  const brand: Brand = { id: generateId(), slug, active: true, createdAt: now, createdBy, updatedAt: now, updatedBy: createdBy, ...data }
+  const brand: Brand = { id: generateId(), slug, brandCode, active: true, createdAt: now, createdBy, updatedAt: now, updatedBy: createdBy, ...data }
   mockBrands.push(brand)
   return brand
 }
