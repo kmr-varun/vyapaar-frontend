@@ -27,7 +27,7 @@ export default function WarehousePage() {
 
   // Add unit dialog
   const [addUnitOpen, setAddUnitOpen] = useState(false)
-  const [unitForm, setUnitForm] = useState({ name: '', address: '', gstin: '', contactPerson: '', contactNumber: '' })
+  const [unitForm, setUnitForm] = useState({ name: '', address: '', contactPerson: '', contactNumber: '' })
   const [savingUnit, setSavingUnit] = useState(false)
 
   // Add floor dialog
@@ -154,12 +154,6 @@ export default function WarehousePage() {
                     <span className="text-muted-foreground leading-snug">{unit.address}</span>
                   </div>
 
-                  {/* GSTIN */}
-                  {unit.gstin && (
-                    <div className="text-xs text-muted-foreground font-mono bg-muted/50 px-2 py-1 rounded">
-                      GSTIN: {unit.gstin}
-                    </div>
-                  )}
 
                   {/* Contact */}
                   {(unit.contactPerson || unit.contactNumber) && (
@@ -241,10 +235,6 @@ export default function WarehousePage() {
             <div className="space-y-1.5">
               <Label className="text-xs">Address <span className="text-destructive">*</span></Label>
               <Input placeholder="Full warehouse address" value={unitForm.address} onChange={e => setUnitForm(f => ({ ...f, address: e.target.value }))} />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">GSTIN</Label>
-              <Input placeholder="27AABCR..." value={unitForm.gstin} onChange={e => setUnitForm(f => ({ ...f, gstin: e.target.value }))} />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Contact Person</Label>

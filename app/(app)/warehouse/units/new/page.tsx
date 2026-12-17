@@ -11,7 +11,7 @@ import { ChevronRight } from 'lucide-react'
 
 export default function NewUnitPage() {
   const router = useRouter()
-  const [form, setForm] = useState({ name: '', address: '', gstin: '' })
+  const [form, setForm] = useState({ name: '', address: '' })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -21,7 +21,7 @@ export default function NewUnitPage() {
     setSaving(true)
     setError('')
     try {
-      await createUnit({ name: form.name, address: form.address, gstin: form.gstin || undefined, active: true })
+      await createUnit({ name: form.name, address: form.address, active: true })
       router.push('/warehouse')
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to create unit.')
@@ -51,14 +51,6 @@ export default function NewUnitPage() {
               value={form.name}
               onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
               required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label>GSTIN (optional)</Label>
-            <Input
-              placeholder="27AABCR..."
-              value={form.gstin}
-              onChange={e => setForm(p => ({ ...p, gstin: e.target.value }))}
             />
           </div>
           <div className="space-y-1.5 md:col-span-2">
