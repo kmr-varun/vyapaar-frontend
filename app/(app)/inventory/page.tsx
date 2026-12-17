@@ -191,6 +191,7 @@ export default function StockViewPage() {
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-4">SKU Code</TableHead>
                 <TableHead>SKU Name</TableHead>
+                <TableHead>Tags</TableHead>
                 <TableHead>Expiry</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead className="text-right">Stock (pcs)</TableHead>
@@ -202,7 +203,7 @@ export default function StockViewPage() {
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={8} className="text-center py-16 text-muted-foreground">No stock records found</TableCell>
+                  <TableCell colSpan={9} className="text-center py-16 text-muted-foreground">No stock records found</TableCell>
                 </TableRow>
               ) : filtered.map((s, i) => {
                 const expirySoon = s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 180
@@ -213,22 +214,32 @@ export default function StockViewPage() {
                 return (
                   <TableRow
                     key={`${s.variantId}-${s.binId}-${i}`}
-                    className={cn(outOfStock ? 'bg-destructive/5' : lowStock ? 'bg-amber-500/5' : '')}
+                    className={cn(
+                      outOfStock ? 'bg-destructive/5' :
+                      hasDamaged ? 'bg-red-500/4' :
+                      hasExpired ? 'bg-orange-500/4' :
+                      lowStock ? 'bg-amber-500/5' : ''
+                    )}
                   >
                     <TableCell className="pl-4 font-mono text-xs">{s.skuCode}</TableCell>
                     <TableCell>
                       <p className="text-sm font-medium">{s.variantLabel}</p>
                       <p className="text-xs text-muted-foreground">{s.productName} · {s.brandName}</p>
-                      <div className="flex gap-1 mt-1 flex-wrap">
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-1 flex-wrap">
                         {hasDamaged && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-600 border border-red-500/20 font-medium">
-                            {s.damagedPacks} damaged
+                          <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-red-500/10 text-red-600 border border-red-500/20 font-semibold whitespace-nowrap">
+                            🔴 {s.damagedPacks} pcs damaged
                           </span>
                         )}
                         {hasExpired && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-600 border border-orange-500/20 font-medium">
-                            {s.expiredPacks} expired
+                          <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-orange-500/10 text-orange-600 border border-orange-500/20 font-semibold whitespace-nowrap">
+                            🟠 {s.expiredPacks} pcs expired
                           </span>
+                        )}
+                        {!hasDamaged && !hasExpired && (
+                          <span className="text-[10px] text-muted-foreground">—</span>
                         )}
                       </div>
                     </TableCell>

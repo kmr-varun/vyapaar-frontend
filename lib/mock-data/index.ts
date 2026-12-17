@@ -229,7 +229,10 @@ export const mockAdjustments: StockAdjustment[] = [
 
 // ==================== STOCK TAGS ====================
 // Damage/expiry adjustments that have been approved — stock is tagged, not deducted
-export const mockStockTags: StockTag[] = []
+export const mockStockTags: StockTag[] = [
+  { id: 'tag1', variantId: 'v1', binId: 'b1', lotId: 'lot5', reason: 'damage', qty: 2, taggedAt: '2026-11-14T10:00:00Z', taggedBy: 'u1', adjustmentId: 'adj1' },
+  { id: 'tag2', variantId: 'v5', binId: 'b6', reason: 'expiry',  qty: 4, taggedAt: '2026-11-15T09:00:00Z', taggedBy: 'u1' },
+]
 
 // ==================== ORDERS ====================
 const now = new Date()
