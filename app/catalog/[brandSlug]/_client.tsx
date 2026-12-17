@@ -6,7 +6,15 @@ import Link from 'next/link'
 import { getBrands } from '@/lib/services/brands'
 import { getProducts } from '@/lib/services/products'
 import { getVariants } from '@/lib/services/variants'
+import { mockStockBalances, mockStockTags } from '@/lib/mock-data'
 import type { Brand, Product, Variant } from '@/lib/types'
+
+function isAvailable(variantId: string): boolean {
+  const rows = mockStockBalances.filter(b => b.variantId === variantId)
+  const totalPacks = rows.reduce((sum, r) => sum + r.sealedPacks + r.loosePacks - r.reservedPacks, 0)
+  const taggedPacks = mockStockTags.filter(t => t.variantId === variantId).reduce((sum, t) => sum + t.qty, 0)
+  return Math.max(0, totalPacks - taggedPacks) > 0
+}
 import { Badge } from '@/components/ui/badge'
 import { ChevronLeft, Package2, ShoppingCart } from 'lucide-react'
 
@@ -50,12 +58,15 @@ export default function BrandPageClient() {
       const b = brands.find(br => br.slug === brandSlug)
       if (!b) { setLoading(false); return }
       setBrand(b)
-      const brandProducts = allProducts.filter(p => p.brandId === b.id && p.active)
-      setProducts(brandProducts)
+      // Only show products that have at least one available (non-OOS, non-tagged) variant
       const counts: Record<string, number> = {}
-      for (const p of brandProducts) {
-        counts[p.id] = allVariants.filter(v => v.productId === p.id && v.active).length
-      }
+      const brandProducts = allProducts.filter(p => {
+        if (p.brandId !== b.id || !p.active) return false
+        const avail = allVariants.filter(v => v.productId === p.id && v.active && isAvailable(v.id))
+        counts[p.id] = avail.length
+        return avail.length > 0
+      })
+      setProducts(brandProducts)
       setVariantCounts(counts)
       setLoading(false)
     }

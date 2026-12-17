@@ -76,7 +76,10 @@ export default function TokenCatalogClient() {
     }
 
     const productIds = new Set(filteredProducts.map(p => p.id))
-    const filteredVariants = allVariants.filter(v => productIds.has(v.productId) && v.active)
+    // Hide out-of-stock, damaged and expired variants from external catalog link
+    const filteredVariants = allVariants
+      .filter(v => productIds.has(v.productId) && v.active)
+      .filter(v => getAvailability(v.id) !== 'out-of-stock')
 
     setBrands(filteredBrands)
     setProducts(filteredProducts)

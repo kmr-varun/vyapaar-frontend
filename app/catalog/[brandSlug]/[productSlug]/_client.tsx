@@ -70,7 +70,10 @@ export default function ProductVariantsPageClient() {
       if (!b || !p) { setLoading(false); return }
       setBrand(b)
       setProduct(p)
-      const pvs = allVariants.filter(v => v.productId === p.id && v.active)
+      // Hide out-of-stock, damaged and expired variants from external catalog
+      const pvs = allVariants
+        .filter(v => v.productId === p.id && v.active)
+        .filter(v => getAvailability(v.id, stockData) !== 'out-of-stock')
       setVariants(pvs)
       setStock(stockData)
       const initQtys: Record<string, number> = {}
