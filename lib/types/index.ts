@@ -308,10 +308,13 @@ export interface StockTransfer {
   variantId: string
   lotId: string
   qty: number
-  status: 'draft' | 'in-transit' | 'received' | 'variance'
+  status: 'draft' | 'in-transit' | 'received' | 'variance' | 'declined'
   createdBy: string
   createdAt: string
   receivedAt?: string
+  declinedAt?: string
+  declineReason?: string
+  notes?: string
 }
 
 export interface StockAdjustment {

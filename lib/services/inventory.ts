@@ -140,6 +140,25 @@ export async function receiveTransfer(id: string): Promise<StockTransfer> {
   return mockTransfers[idx]
 }
 
+export async function declineTransfer(id: string, reason?: string): Promise<StockTransfer> {
+  await delay(400)
+  const idx = mockTransfers.findIndex(t => t.id === id)
+  if (idx === -1) throw new Error('Transfer not found.')
+  mockTransfers[idx].status = 'declined'
+  mockTransfers[idx].declinedAt = nowISO()
+  if (reason) mockTransfers[idx].declineReason = reason
+  return mockTransfers[idx]
+}
+
+export async function updateTransfer(id: string, data: Partial<Pick<StockTransfer, 'fromBinId' | 'toBinId' | 'variantId' | 'qty' | 'notes'>>): Promise<StockTransfer> {
+  await delay(300)
+  const idx = mockTransfers.findIndex(t => t.id === id)
+  if (idx === -1) throw new Error('Transfer not found.')
+  if (mockTransfers[idx].status !== 'draft') throw new Error('Only draft transfers can be edited.')
+  mockTransfers[idx] = { ...mockTransfers[idx], ...data }
+  return mockTransfers[idx]
+}
+
 export async function getAdjustments(): Promise<StockAdjustment[]> {
   await delay()
   return [...mockAdjustments]

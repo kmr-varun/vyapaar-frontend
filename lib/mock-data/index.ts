@@ -221,6 +221,8 @@ export const mockGRNs: GRN[] = [
 
 export const mockTransfers: StockTransfer[] = [
   { id: 'tr1', fromBinId: 'b4', toBinId: 'b8', variantId: 'v5', lotId: 'lot3', qty: 12, status: 'in-transit', createdBy: 'u3', createdAt: '2026-11-14T08:00:00Z' },
+  { id: 'tr2', fromBinId: 'b1', toBinId: 'b6', variantId: 'v2', lotId: 'lot1', qty: 6,  status: 'draft',      createdBy: 'u3', createdAt: '2026-11-15T10:00:00Z' },
+  { id: 'tr3', fromBinId: 'b2', toBinId: 'b9', variantId: 'v3', lotId: 'lot2', qty: 24, status: 'received',   createdBy: 'u7', createdAt: '2026-11-10T09:00:00Z', receivedAt: '2026-11-11T14:00:00Z' },
 ]
 
 export const mockAdjustments: StockAdjustment[] = [
