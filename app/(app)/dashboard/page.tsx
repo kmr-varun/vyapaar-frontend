@@ -381,7 +381,7 @@ export default function DashboardPage() {
                         <p className="text-xs text-muted-foreground truncate">{s.variantLabel}</p>
                       </div>
                       <span className="text-sm font-medium tabular-nums shrink-0">
-                        {s.sealedCartons * s.unitsPerCarton + s.loosePacks}
+                        {s.sealedCartons * s.unitsPerCarton + s.loosePacks} pcs
                       </span>
                     </div>
                   ))}

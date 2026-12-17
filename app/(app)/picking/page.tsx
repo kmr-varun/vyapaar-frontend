@@ -197,7 +197,7 @@ function CartonRequestsTab() {
                   <TableHead className="pl-4">Order</TableHead>
                   <TableHead>Variant</TableHead>
                   <TableHead>Lot / Bin</TableHead>
-                  <TableHead className="text-right">Packs</TableHead>
+                  <TableHead className="text-right">Qty (pcs)</TableHead>
                   <TableHead>Requested by</TableHead>
                   <TableHead>Date</TableHead>
                   {canApprove && <TableHead className="text-right pr-4">Action</TableHead>}
@@ -272,7 +272,7 @@ function CartonRequestsTab() {
                     <div className="flex-1 text-sm">
                       <span>Bin: <span className="font-mono">{bin?.code}</span></span>
                       <span className="mx-3 text-muted-foreground">|</span>
-                      <span>{d.packsLeft} packs remaining</span>
+                      <span>{d.packsLeft} pcs remaining</span>
                       {d.damagedPacks > 0 && (
                         <span className="ml-3 text-amber-500">{d.damagedPacks} damaged</span>
                       )}

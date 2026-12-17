@@ -175,11 +175,11 @@ export default function PickDetailPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-xs text-muted-foreground mb-2">Sealed cartons to pick: {line.sealedCartons}</p>
+                    <p className="text-xs text-muted-foreground mb-2">Sealed stock to pick: {line.sealedCartons} cartons</p>
                     <QtyStep value={s.cartons} onChange={v => updateLine(line.id, { cartons: v })} max={line.sealedCartons} />
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground mb-2">Loose packs to pick: {line.loosePacks}</p>
+                    <p className="text-xs text-muted-foreground mb-2">Loose pcs to pick: {line.loosePacks}</p>
                     <div className="space-y-2">
                       <QtyStep value={s.packs} onChange={v => updateLine(line.id, { packs: v })} max={line.loosePacks} />
                       {needsLoose && (

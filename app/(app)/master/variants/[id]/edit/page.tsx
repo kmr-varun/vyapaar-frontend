@@ -95,7 +95,7 @@ export default function EditVariantPage() {
     const mrp = parseFloat(form.mrp)
     if (isNaN(mrp) || mrp <= 0) { setError('Enter a valid MRP.'); return }
     const upc = parseInt(form.unitsPerCarton)
-    if (isNaN(upc) || upc < 1) { setError('Units per carton must be at least 1.'); return }
+    if (isNaN(upc) || upc < 1) { setError('Pcs per carton must be at least 1.'); return }
     setError('')
     setSaving(true)
     try {
@@ -197,7 +197,7 @@ export default function EditVariantPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label>Units per carton <span className="text-destructive">*</span></Label>
+          <Label>Pcs per carton <span className="text-destructive">*</span></Label>
           <Input type="number" min="1" step="1" value={form.unitsPerCarton} onChange={e => setForm(f => ({ ...f, unitsPerCarton: e.target.value }))} disabled={saving} />
         </div>
 

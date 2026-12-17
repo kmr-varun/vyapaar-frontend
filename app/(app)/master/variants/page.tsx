@@ -341,7 +341,7 @@ export default function VariantsPage() {
                 <TableHead>Flavour</TableHead>
                 <TableHead>Pack Size</TableHead>
                 <TableHead className="text-right">MRP</TableHead>
-                <TableHead className="text-right">Carton</TableHead>
+                <TableHead className="text-right">Pcs/Carton</TableHead>
                 <TableHead>Updated</TableHead>
                 <TableHead className="w-10 pr-4" />
               </TableRow>
