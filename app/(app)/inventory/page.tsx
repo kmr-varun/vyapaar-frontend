@@ -28,7 +28,7 @@ export default function StockViewPage() {
   const [search, setSearch] = useState('')
   const [brandFilter, setBrandFilter] = useState('all')
   const [unitFilter, setUnitFilter] = useState('all')
-  const [expiryFilter, setExpiryFilter] = useState<'all' | 'expiring-90d' | 'expiring-6m' | 'low-stock' | 'out-of-stock' | 'damaged' | 'expired'>('all')
+  const [expiryFilter, setExpiryFilter] = useState<'all' | 'expiring-180d' | 'low-stock' | 'out-of-stock' | 'damaged' | 'expired'>('all')
   const [sortKey, setSortKey] = useState<'default' | 'name' | 'qty'>('default')
   const [loading, setLoading] = useState(true)
 
@@ -49,8 +49,7 @@ export default function StockViewPage() {
       const matchBrand = brandFilter === 'all' || s.brandName === brands.find(b => b.id === brandFilter)?.name
       const matchUnit = unitFilter === 'all' || s.unitId === unitFilter
       let matchExpiry = true
-      if (expiryFilter === 'expiring-6m') matchExpiry = s.nearestExpiry != null && new Date(s.nearestExpiry) <= sixMonthsOut
-      else if (expiryFilter === 'expiring-90d') matchExpiry = s.nearestExpiry != null && differenceInDays(new Date(s.nearestExpiry), now) <= 90 && differenceInDays(new Date(s.nearestExpiry), now) >= 0
+      if (expiryFilter === 'expiring-180d') matchExpiry = s.nearestExpiry != null && new Date(s.nearestExpiry) <= sixMonthsOut && new Date(s.nearestExpiry) >= now
       else if (expiryFilter === 'low-stock') matchExpiry = s.availablePacks <= 12 && s.availablePacks > 0
       else if (expiryFilter === 'out-of-stock') matchExpiry = s.availablePacks <= 0
       else if (expiryFilter === 'damaged') matchExpiry = s.damagedPacks > 0
@@ -64,7 +63,7 @@ export default function StockViewPage() {
 
   const lowStockCount = stock.filter(s => s.availablePacks <= 12 && s.availablePacks > 0).length
   const outOfStockCount = stock.filter(s => s.availablePacks <= 0).length
-  const expiringSoonCount = stock.filter(s => s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 90).length
+  const expiringSoonCount = stock.filter(s => s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 180).length
   const totalPacks = stock.reduce((sum, s) => sum + s.sealedCartons * s.unitsPerCarton + s.loosePacks, 0)
 
   if (loading) {
@@ -121,7 +120,7 @@ export default function StockViewPage() {
           </Card>
           <Card className={cn(expiringSoonCount > 0 ? 'border-amber-500/50' : '')}>
             <CardHeader className="pb-1 pt-3 px-4">
-              <CardTitle className="text-xs text-muted-foreground font-normal">Expiring within 90 days</CardTitle>
+              <CardTitle className="text-xs text-muted-foreground font-normal">Expiring within 180 days</CardTitle>
             </CardHeader>
             <CardContent className="px-4 pb-3">
               <div className="flex items-center gap-2">
@@ -161,12 +160,11 @@ export default function StockViewPage() {
           </Select>
           <Select value={expiryFilter} onValueChange={(v) => v && setExpiryFilter(v as typeof expiryFilter)}>
             <SelectTrigger className="w-48 h-8 text-sm">
-              <SelectValue>{(val: string) => ({ all: 'All items', 'expiring-90d': 'Expiring ≤90 days', 'expiring-6m': 'Expiring ≤6 months', 'low-stock': 'Low stock', 'out-of-stock': 'Out of stock', damaged: 'Damaged', expired: 'Expired (tagged)' }[val] ?? val)}</SelectValue>
+              <SelectValue>{(val: string) => ({ all: 'All items', 'expiring-180d': 'Expiring ≤180 days', 'low-stock': 'Low stock', 'out-of-stock': 'Out of stock', damaged: 'Damaged', expired: 'Expired (tagged)' }[val] ?? val)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All items</SelectItem>
-              <SelectItem value="expiring-90d">Expiring ≤90 days</SelectItem>
-              <SelectItem value="expiring-6m">Expiring ≤6 months</SelectItem>
+              <SelectItem value="expiring-180d">Expiring ≤180 days</SelectItem>
               <SelectItem value="low-stock">Low stock (≤12 packs)</SelectItem>
               <SelectItem value="out-of-stock">Out of stock</SelectItem>
               <SelectItem value="damaged">Damaged (tagged)</SelectItem>
@@ -207,7 +205,7 @@ export default function StockViewPage() {
                   <TableCell colSpan={8} className="text-center py-16 text-muted-foreground">No stock records found</TableCell>
                 </TableRow>
               ) : filtered.map((s, i) => {
-                const expirySoon = s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 90
+                const expirySoon = s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 180
                 const lowStock = s.availablePacks <= 12 && s.availablePacks > 0
                 const outOfStock = s.availablePacks <= 0
                 const hasDamaged = s.damagedPacks > 0
