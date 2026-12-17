@@ -226,7 +226,10 @@ export const mockTransfers: StockTransfer[] = [
 ]
 
 export const mockAdjustments: StockAdjustment[] = [
-  { id: 'adj1', variantId: 'v1', lotId: 'lot5', binId: 'b7', qty: -2, reason: 'damage', status: 'pending', requestedBy: 'u3', createdAt: '2026-11-14T09:00:00Z', notes: 'Packaging damaged during handling' },
+  { id: 'adj1', variantId: 'v1', lotId: 'lot5', binId: 'b7', qty: -2, reason: 'damage',  status: 'pending',  requestedBy: 'u3', createdAt: '2026-11-14T09:00:00Z', notes: 'Packaging damaged during handling' },
+  { id: 'adj2', variantId: 'v5', lotId: 'lot3', binId: 'b6', qty: -4, reason: 'expiry',  status: 'approved', requestedBy: 'u3', approvedBy: 'u1', createdAt: '2026-11-10T10:00:00Z' },
+  { id: 'adj3', variantId: 'v2', lotId: 'lot1', binId: 'b1', qty: 6,  reason: 'found',   status: 'approved', requestedBy: 'u7', approvedBy: 'u1', createdAt: '2026-11-08T11:00:00Z' },
+  { id: 'adj4', variantId: 'v3', lotId: 'lot2', binId: 'b3', qty: -1, reason: 'sample',  status: 'rejected', requestedBy: 'u3', createdAt: '2026-11-12T14:00:00Z' },
 ]
 
 // ==================== STOCK TAGS ====================

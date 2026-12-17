@@ -187,14 +187,23 @@ export default function AdjustmentsPage() {
           )}
         </div>
         <Tabs defaultValue="pending">
-          <TabsList className="mb-4">
+          <TabsList>
             <TabsTrigger value="pending">
-              Pending {pending.length > 0 && <Badge variant="destructive" className="ml-1.5 h-4 px-1 text-[9px]">{pending.length}</Badge>}
+              Pending
+              {pending.length > 0 && (
+                <Badge variant="destructive" className="ml-1.5 h-4 min-w-4 px-1 text-[10px] rounded-sm">
+                  {pending.length}
+                </Badge>
+              )}
             </TabsTrigger>
-            <TabsTrigger value="all">All ({adjustments.length})</TabsTrigger>
+            <TabsTrigger value="history">History</TabsTrigger>
           </TabsList>
-          <TabsContent value="pending"><AdjustmentTable data={pending} /></TabsContent>
-          <TabsContent value="all"><AdjustmentTable data={adjustments} /></TabsContent>
+          <TabsContent value="pending" className="mt-4">
+            <AdjustmentTable data={pending} />
+          </TabsContent>
+          <TabsContent value="history" className="mt-4">
+            <AdjustmentTable data={adjustments.filter(a => a.status === 'approved' || a.status === 'rejected')} />
+          </TabsContent>
         </Tabs>
       </div>
 
