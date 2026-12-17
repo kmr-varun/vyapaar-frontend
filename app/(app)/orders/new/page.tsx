@@ -197,13 +197,9 @@ export default function NewOrderPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="w-20 space-y-1">
-                  {i === 0 && <Label className="text-xs">Cartons</Label>}
-                  <Input type="number" min={0} placeholder="0" className="text-xs" value={line.qtyCartons || ''} onChange={e => setLines(ls => ls.map((l, j) => j === i ? { ...l, qtyCartons: +e.target.value } : l))} />
-                </div>
-                <div className="w-20 space-y-1">
-                  {i === 0 && <Label className="text-xs">Packs</Label>}
-                  <Input type="number" min={0} placeholder="0" className="text-xs" value={line.qtyPacks || ''} onChange={e => setLines(ls => ls.map((l, j) => j === i ? { ...l, qtyPacks: +e.target.value } : l))} />
+                <div className="w-28 space-y-1">
+                  {i === 0 && <Label className="text-xs">Qty (pcs)</Label>}
+                  <Input type="number" min={0} placeholder="0" className="text-xs" value={line.qtyPacks || ''} onChange={e => setLines(ls => ls.map((l, j) => j === i ? { ...l, qtyCartons: 0, qtyPacks: +e.target.value } : l))} />
                 </div>
                 {lines.length > 1 && (
                   <Button type="button" variant="ghost" size="icon" className="shrink-0 h-9 w-9 text-muted-foreground hover:text-destructive" onClick={() => setLines(ls => ls.filter((_, j) => j !== i))}>

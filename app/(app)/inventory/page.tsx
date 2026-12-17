@@ -99,7 +99,7 @@ export default function StockViewPage() {
           </Card>
           <Card>
             <CardHeader className="pb-1 pt-3 px-4">
-              <CardTitle className="text-xs text-muted-foreground font-normal">Total packs on hand</CardTitle>
+              <CardTitle className="text-xs text-muted-foreground font-normal">Total pcs on hand</CardTitle>
             </CardHeader>
             <CardContent className="px-4 pb-3">
               <div className="flex items-center gap-2">
@@ -195,17 +195,16 @@ export default function StockViewPage() {
                 <TableHead>SKU Name</TableHead>
                 <TableHead>Expiry</TableHead>
                 <TableHead>Location</TableHead>
-                <TableHead className="text-right">Sealed Cartons</TableHead>
-                <TableHead className="text-right">Loose Packs</TableHead>
-                <TableHead className="text-right">Reserved</TableHead>
-                <TableHead className="text-right">Available</TableHead>
+                <TableHead className="text-right">Stock (pcs)</TableHead>
+                <TableHead className="text-right">Reserved (pcs)</TableHead>
+                <TableHead className="text-right">Available (pcs)</TableHead>
                 <TableHead className="w-10 pr-4" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={9} className="text-center py-16 text-muted-foreground">No stock records found</TableCell>
+                  <TableCell colSpan={8} className="text-center py-16 text-muted-foreground">No stock records found</TableCell>
                 </TableRow>
               ) : filtered.map((s, i) => {
                 const expirySoon = s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 90
@@ -246,11 +245,9 @@ export default function StockViewPage() {
                       <p className="text-xs font-medium">{s.binName || s.binCode}</p>
                       {s.binName && <p className="font-mono text-[10px] text-muted-foreground">{s.binCode}</p>}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <p>{s.sealedCartons}</p>
-                      {s.unitsPerCarton && <p className="text-[10px] text-muted-foreground">{s.unitsPerCarton} pcs/ctn</p>}
+                    <TableCell className="text-right font-medium">
+                      {s.sealedCartons * s.unitsPerCarton + s.loosePacks}
                     </TableCell>
-                    <TableCell className="text-right">{s.loosePacks}</TableCell>
                     <TableCell className="text-right text-muted-foreground">{s.reservedPacks}</TableCell>
                     <TableCell className="text-right">
                       <span className={cn('font-medium', outOfStock ? 'text-destructive' : lowStock ? 'text-amber-500' : '')}>

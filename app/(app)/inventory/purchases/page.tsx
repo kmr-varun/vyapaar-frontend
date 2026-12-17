@@ -293,15 +293,15 @@ export default function PurchasesPage() {
               {grnLines.map((line, i) => (
                 <div key={i} className="border border-border rounded-lg p-3 space-y-2">
                   <p className="text-xs font-medium">{line.variantLabel}</p>
-                  <p className="text-xs text-muted-foreground">Expected: {line.expectedCartons} cartons + {line.expectedPacks} packs</p>
+                  <p className="text-xs text-muted-foreground">Expected: {line.expectedPacks} pcs</p>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <Label className="text-xs">Received Cartons</Label>
-                      <Input type="number" min={0} className="h-8 text-xs" value={line.receivedCartons} onChange={e => setGRNLines(prev => prev.map((l, idx) => idx === i ? { ...l, receivedCartons: parseInt(e.target.value) || 0 } : l))} />
+                      <Label className="text-xs">Received (pcs)</Label>
+                      <Input type="number" min={0} className="h-8 text-xs" value={line.receivedPacks} onChange={e => setGRNLines(prev => prev.map((l, idx) => idx === i ? { ...l, receivedCartons: 0, receivedPacks: parseInt(e.target.value) || 0 } : l))} />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">Received Packs</Label>
-                      <Input type="number" min={0} className="h-8 text-xs" value={line.receivedPacks} onChange={e => setGRNLines(prev => prev.map((l, idx) => idx === i ? { ...l, receivedPacks: parseInt(e.target.value) || 0 } : l))} />
+                      <Label className="text-xs sr-only">Placeholder</Label>
+                      <div />
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs">Short Qty</Label>

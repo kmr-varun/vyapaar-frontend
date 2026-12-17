@@ -55,7 +55,7 @@ export default function ProductVariantsPageClient() {
   const [loading, setLoading] = useState(true)
   const [cartCount, setCartCount] = useState(0)
   const [addedVariant, setAddedVariant] = useState<string | null>(null)
-  const [qtys, setQtys] = useState<Record<string, { cartons: number; packs: number }>>({})
+  const [qtys, setQtys] = useState<Record<string, number>>({})
 
   useEffect(() => {
     async function load() {
@@ -73,8 +73,8 @@ export default function ProductVariantsPageClient() {
       const pvs = allVariants.filter(v => v.productId === p.id && v.active)
       setVariants(pvs)
       setStock(stockData)
-      const initQtys: Record<string, { cartons: number; packs: number }> = {}
-      pvs.forEach(v => { initQtys[v.id] = { cartons: 0, packs: 0 } })
+      const initQtys: Record<string, number> = {}
+      pvs.forEach(v => { initQtys[v.id] = 0 })
       setQtys(initQtys)
       setLoading(false)
     }
@@ -83,8 +83,8 @@ export default function ProductVariantsPageClient() {
   }, [brandSlug, productSlug])
 
   function addToCart(variant: Variant) {
-    const q = qtys[variant.id] ?? { cartons: 0, packs: 0 }
-    if (q.cartons === 0 && q.packs === 0) return
+    const qty = qtys[variant.id] ?? 0
+    if (qty === 0) return
     const cart = getCart()
     const existing = cart.findIndex(item => item.variantId === variant.id)
     const item: CartItem = {
@@ -94,8 +94,8 @@ export default function ProductVariantsPageClient() {
       productName: product?.name ?? '',
       brandName: brand?.name ?? '',
       mrp: variant.mrp,
-      qtyCartons: q.cartons,
-      qtyPacks: q.packs,
+      qtyCartons: 0,
+      qtyPacks: qty,
       unitsPerCarton: variant.unitsPerCarton,
     }
     if (existing >= 0) {
@@ -161,7 +161,7 @@ export default function ProductVariantsPageClient() {
             const avail = getAvailability(variant.id, stock)
             const disabled = avail === 'out-of-stock'
             const isAdded = addedVariant === variant.id
-            const q = qtys[variant.id] ?? { cartons: 0, packs: 0 }
+            const qty = qtys[variant.id] ?? 0
 
             return (
               <div key={variant.id} className={`rounded-xl border p-4 transition-all ${disabled ? 'border-border opacity-60' : 'border-border hover:border-primary/40'}`}>
@@ -183,25 +183,17 @@ export default function ProductVariantsPageClient() {
                     <div className="flex items-center gap-1.5">
                       <Input
                         type="number" min={0}
-                        placeholder="Ctn"
-                        className="w-16 h-8 text-xs text-center"
-                        value={q.cartons || ''}
-                        onChange={e => setQtys(prev => ({ ...prev, [variant.id]: { ...prev[variant.id], cartons: Math.max(0, +e.target.value) } }))}
+                        placeholder="0"
+                        className="w-20 h-8 text-xs text-center"
+                        value={qty || ''}
+                        onChange={e => setQtys(prev => ({ ...prev, [variant.id]: Math.max(0, +e.target.value) }))}
                       />
-                      <span className="text-xs text-muted-foreground">ctn</span>
-                      <Input
-                        type="number" min={0}
-                        placeholder="Pks"
-                        className="w-16 h-8 text-xs text-center"
-                        value={q.packs || ''}
-                        onChange={e => setQtys(prev => ({ ...prev, [variant.id]: { ...prev[variant.id], packs: Math.max(0, +e.target.value) } }))}
-                      />
-                      <span className="text-xs text-muted-foreground">pks</span>
+                      <span className="text-xs text-muted-foreground">pcs</span>
                     </div>
                     <Button
                       size="sm"
                       className="h-8 ml-auto"
-                      disabled={q.cartons === 0 && q.packs === 0}
+                      disabled={qty === 0}
                       onClick={() => addToCart(variant)}
                     >
                       {isAdded ? (
@@ -213,8 +205,8 @@ export default function ProductVariantsPageClient() {
 
                 {!disabled && (
                   <p className="text-[10px] text-muted-foreground mt-1.5">
-                    {variant.unitsPerCarton} packs per carton
-                    {q.cartons > 0 || q.packs > 0 ? ` · Total: ${q.cartons * variant.unitsPerCarton + q.packs} packs` : ''}
+                    {variant.unitsPerCarton} pcs per carton
+                    {qty > 0 ? ` · ${qty} pcs selected` : ''}
                   </p>
                 )}
               </div>

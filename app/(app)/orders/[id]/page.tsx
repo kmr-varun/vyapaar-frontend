@@ -328,8 +328,7 @@ export default function OrderDetailPage() {
                 <div key={l.id} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{variantLabel(l.variantId)}</span>
                   <span className="font-medium shrink-0 ml-4">
-                    {l.qtyCartons > 0 ? `${l.qtyCartons} ctn` : ''}
-                    {l.qtyPacks > 0 ? ` ${l.qtyPacks} pks` : ''}
+                    {l.qtyPacks} pcs
                   </span>
                 </div>
               ))}

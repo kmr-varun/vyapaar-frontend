@@ -183,7 +183,7 @@ export default function NewEstimatePage() {
                 <thead className="bg-muted/40">
                   <tr>
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground">Item</th>
-                    <th className="text-right px-4 py-3 font-medium text-muted-foreground">Qty (packs)</th>
+                    <th className="text-right px-4 py-3 font-medium text-muted-foreground">Qty (pcs)</th>
                     <th className="text-right px-4 py-3 font-medium text-muted-foreground">Price / pack ₹</th>
                     <th className="text-right px-4 py-3 font-medium text-muted-foreground">Discount ₹</th>
                     {can('view-cost-prices') && <th className="text-right px-4 py-3 font-medium text-muted-foreground">Cost / Margin</th>}

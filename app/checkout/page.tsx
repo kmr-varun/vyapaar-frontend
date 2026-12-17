@@ -141,6 +141,7 @@ export default function CheckoutPage() {
   }
 
   const mrpTotal = cart.reduce((sum, item) => sum + item.mrp * (item.qtyCartons * item.unitsPerCarton + item.qtyPacks), 0)
+  // qtyCartons * unitsPerCarton + qtyPacks = total pcs
 
   return (
     <div className="min-h-screen bg-background">
@@ -162,21 +163,18 @@ export default function CheckoutPage() {
           </div>
           <div className="divide-y divide-border">
             {cart.map(item => {
-              const totalPacks = item.qtyCartons * item.unitsPerCarton + item.qtyPacks
+              const totalPcs = item.qtyCartons * item.unitsPerCarton + item.qtyPacks
               return (
                 <div key={item.variantId} className="px-4 py-3 flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{item.brandName} — {item.productName}</p>
                     <p className="text-xs text-muted-foreground">{item.variantLabel}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {item.qtyCartons > 0 ? `${item.qtyCartons} ctn` : ''}
-                      {item.qtyCartons > 0 && item.qtyPacks > 0 ? ' + ' : ''}
-                      {item.qtyPacks > 0 ? `${item.qtyPacks} pks` : ''}
-                      {' '}({totalPacks} total packs)
+                      {totalPcs} pcs
                     </p>
                   </div>
                   <div className="text-right shrink-0 flex flex-col items-end gap-1">
-                    <p className="text-sm font-semibold">{inr(item.mrp * totalPacks)}</p>
+                    <p className="text-sm font-semibold">{inr(item.mrp * totalPcs)}</p>
                     <button onClick={() => removeItem(item.variantId)} className="text-muted-foreground hover:text-destructive">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

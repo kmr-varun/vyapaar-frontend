@@ -178,7 +178,7 @@ export default function EstimateDetailPage() {
               <th className="text-left px-4 py-3 font-medium text-muted-foreground">Item</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground">Flavour</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground">Expiry</th>
-              <th className="text-right px-4 py-3 font-medium text-muted-foreground">Qty</th>
+              <th className="text-right px-4 py-3 font-medium text-muted-foreground">Qty (pcs)</th>
               <th className="text-right px-4 py-3 font-medium text-muted-foreground">Price/unit</th>
               <th className="text-right px-4 py-3 font-medium text-muted-foreground">Discount</th>
               <th className="text-right px-4 py-3 font-medium text-muted-foreground">Total</th>
@@ -203,7 +203,7 @@ export default function EstimateDetailPage() {
                   <td className="px-4 py-3 text-sm text-muted-foreground">
                     {(() => { const exp = getNearestExpiry(line.variantId); return exp ? format(new Date(exp), 'MMM yyyy') : '—' })()}
                   </td>
-                  <td className="px-4 py-3 text-right">{line.qtyPacks}</td>
+                  <td className="px-4 py-3 text-right">{line.qtyPacks} pcs</td>
                   <td className="px-4 py-3 text-right">{line.pricePerPack ? inr(line.pricePerPack) : '—'}</td>
                   <td className="px-4 py-3 text-right">{line.discount ? inr(line.discount) : '—'}</td>
                   <td className="px-4 py-3 text-right font-medium">{inr(line.lineTotal)}</td>

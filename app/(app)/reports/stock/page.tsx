@@ -115,10 +115,9 @@ export default function StockReportPage() {
                 <TableHead className="pl-4">Variant</TableHead>
                 <TableHead>SKU</TableHead>
                 <TableHead>Bin</TableHead>
-                <TableHead className="text-right">Sealed Cartons</TableHead>
-                <TableHead className="text-right">Loose Packs</TableHead>
-                <TableHead className="text-right">Reserved</TableHead>
-                <TableHead className="text-right">Available</TableHead>
+                <TableHead className="text-right">Stock (pcs)</TableHead>
+                <TableHead className="text-right">Reserved (pcs)</TableHead>
+                <TableHead className="text-right">Available (pcs)</TableHead>
                 {can('view-cost-prices') && <TableHead className="text-right">Cost Valuation</TableHead>}
                 <TableHead className="pr-4">Expiry</TableHead>
               </TableRow>
@@ -127,14 +126,14 @@ export default function StockReportPage() {
               {loading ? (
                 Array.from({ length: 6 }).map((_, i) => (
                   <TableRow key={i}>
-                    {Array.from({ length: can('view-cost-prices') ? 9 : 8 }).map((_, j) => (
+                    {Array.from({ length: can("view-cost-prices") ? 8 : 7 }).map((_, j) => (
                       <TableCell key={j}><div className="h-4 rounded bg-muted animate-pulse w-3/4" /></TableCell>
                     ))}
                   </TableRow>
                 ))
               ) : filtered.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={can('view-cost-prices') ? 9 : 8} className="py-12 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={can("view-cost-prices") ? 8 : 7} className="py-12 text-center text-sm text-muted-foreground">
                     No stock records found.
                   </TableCell>
                 </TableRow>
@@ -146,8 +145,7 @@ export default function StockReportPage() {
                   </TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">{row.skuCode}</TableCell>
                   <TableCell className="font-mono text-xs">{row.binCode}</TableCell>
-                  <TableCell className="text-right tabular-nums">{row.sealedCartons}</TableCell>
-                  <TableCell className="text-right tabular-nums">{row.loosePacks}</TableCell>
+                  <TableCell className="text-right tabular-nums font-medium">{row.sealedCartons * row.unitsPerCarton + row.loosePacks}</TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">{row.reservedPacks}</TableCell>
                   <TableCell className="text-right tabular-nums font-medium">{row.availablePacks}</TableCell>
                   {can('view-cost-prices') && (

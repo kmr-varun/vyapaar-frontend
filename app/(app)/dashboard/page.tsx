@@ -315,7 +315,7 @@ export default function DashboardPage() {
                         <p className="text-xs text-muted-foreground mt-0.5">{s.variantLabel}</p>
                       </div>
                       <Badge className="bg-amber-500/15 text-amber-600 border border-amber-500/20 text-xs shrink-0">
-                        {s.availablePacks} packs
+                        {s.availablePacks} pcs
                       </Badge>
                     </div>
                   ))}
@@ -414,7 +414,7 @@ export default function DashboardPage() {
                         <p className="text-xs text-muted-foreground truncate">{s.variantLabel}</p>
                       </div>
                       <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                        {s.availablePacks} packs
+                        {s.availablePacks} pcs
                       </span>
                     </div>
                   ))}

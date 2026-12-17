@@ -19,7 +19,7 @@ import { ChevronRight, Plus, Trash2 } from 'lucide-react'
 
 type PurchaseLine = {
   variantId: string
-  expectedCartons: number
+  expectedPcs: number
   pricePerPack: number
   batch: string
   expiry: string
@@ -43,7 +43,7 @@ export default function NewPurchasePage() {
     receivingDate: '',
   })
   const [lines, setLines] = useState<PurchaseLine[]>([
-    { variantId: '', expectedCartons: 1, pricePerPack: 0, batch: '', expiry: '' },
+    { variantId: '', expectedPcs: 0, pricePerPack: 0, batch: '', expiry: '' },
   ])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -94,9 +94,9 @@ export default function NewPurchasePage() {
         unitId: form.unitId,
         lines: lines.map((l, i) => ({
           id: `newpl${i}`, purchaseId: '',
-          expectedPacks: 0,
+          expectedCartons: 0,
+          expectedPacks: l.expectedPcs,
           variantId: l.variantId,
-          expectedCartons: l.expectedCartons,
           pricePerPack: l.pricePerPack,
         })),
         createdBy: 'u2',
@@ -179,7 +179,7 @@ export default function NewPurchasePage() {
         <div className="rounded-lg border border-border p-4 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-medium text-xs text-muted-foreground uppercase tracking-wide">Line Items</h2>
-            <Button type="button" variant="outline" size="sm" onClick={() => setLines(prev => [...prev, { variantId: '', expectedCartons: 1, pricePerPack: 0, batch: '', expiry: '' }])}>
+            <Button type="button" variant="outline" size="sm" onClick={() => setLines(prev => [...prev, { variantId: '', expectedPcs: 0, pricePerPack: 0, batch: '', expiry: '' }])}>
               <Plus className="w-3.5 h-3.5" /> Add Line
             </Button>
           </div>
@@ -211,9 +211,9 @@ export default function NewPurchasePage() {
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">Quantity (Cartons)</Label>
-                    <Input type="number" min={0} className="text-xs" value={line.expectedCartons}
-                      onChange={e => setLine(i, 'expectedCartons', parseInt(e.target.value) || 0)} />
+                    <Label className="text-xs">Quantity (pcs)</Label>
+                    <Input type="number" min={0} className="text-xs" value={line.expectedPcs}
+                      onChange={e => setLine(i, 'expectedPcs', parseInt(e.target.value) || 0)} />
                   </div>
 
                   <div className="space-y-1">
