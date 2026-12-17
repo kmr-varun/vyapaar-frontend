@@ -266,8 +266,8 @@ export default function StockViewPage() {
                       {lowStock && <Badge className="ml-1.5 text-[9px] h-4 px-1 bg-amber-500/20 text-amber-600 border-amber-500/30">Low</Badge>}
                     </TableCell>
                     <TableCell className="pr-4">
-                      <a href={`/master/variants/${s.variantId}`}>
-                        <Button variant="ghost" size="icon-sm" className="h-7 w-7 text-muted-foreground" title="View SKU details">
+                      <a href={`/inventory/stock/${s.variantId}`}>
+                        <Button variant="ghost" size="icon-sm" className="h-7 w-7 text-muted-foreground" title="View stock details">
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
                       </a>
