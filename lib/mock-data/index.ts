@@ -1,6 +1,6 @@
 import type {
   User, Brand, Product, Variant, Vendor, VendorPriceRule, Client,
-  Unit, Floor, Rack, Bin, Lot, StockBalance, OpenedCarton,
+  Unit, Floor, Lane, Rack, Bin, Lot, StockBalance, OpenedCarton,
   Purchase, GRN, StockTransfer, StockAdjustment, StockTag,
   Order, Estimate, EstimateLine, Payment, CreditApproval,
   PickList, CartonOpenRequest, RemainingDeclaration, Package, Delivery,
@@ -114,12 +114,20 @@ export const mockFloors: Floor[] = [
   { id: 'fl3', unitId: 'unit2', name: 'Floor 1', code: 'U2-F1', primaryFloorManagerId: 'u7', active: true },
 ]
 
+export const mockLanes: Lane[] = [
+  { id: 'ln1', floorId: 'fl1', name: 'Lane A', code: 'U1-F1-LA', active: true },
+  { id: 'ln2', floorId: 'fl1', name: 'Lane B', code: 'U1-F1-LB', active: true },
+  { id: 'ln3', floorId: 'fl2', name: 'Lane A', code: 'U1-F2-LA', active: true },
+  { id: 'ln4', floorId: 'fl3', name: 'Lane A', code: 'U2-F1-LA', active: true },
+  { id: 'ln5', floorId: 'fl3', name: 'Lane B', code: 'U2-F1-LB', active: true },
+]
+
 export const mockRacks: Rack[] = [
-  { id: 'r1', floorId: 'fl1', name: 'Row A', code: 'U1-F1-R01', active: true },
-  { id: 'r2', floorId: 'fl1', name: 'Row B', code: 'U1-F1-R02', active: true },
-  { id: 'r3', floorId: 'fl2', name: 'Row A', code: 'U1-F2-R01', active: true },
-  { id: 'r4', floorId: 'fl3', name: 'Row A', code: 'U2-F1-R01', active: true },
-  { id: 'r5', floorId: 'fl3', name: 'Row B', code: 'U2-F1-R02', active: true },
+  { id: 'r1', laneId: 'ln1', name: 'Row A', code: 'U1-F1-LA-R01', active: true },
+  { id: 'r2', laneId: 'ln1', name: 'Row B', code: 'U1-F1-LA-R02', active: true },
+  { id: 'r3', laneId: 'ln3', name: 'Row A', code: 'U1-F2-LA-R01', active: true },
+  { id: 'r4', laneId: 'ln4', name: 'Row A', code: 'U2-F1-LA-R01', active: true },
+  { id: 'r5', laneId: 'ln5', name: 'Row A', code: 'U2-F1-LB-R01', active: true },
 ]
 
 export const mockBins: Bin[] = [

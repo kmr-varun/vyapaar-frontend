@@ -6,10 +6,10 @@ import Link from 'next/link'
 import { createPurchase } from '@/lib/services/inventory'
 import { getVendors } from '@/lib/services/vendors'
 import { getVariants } from '@/lib/services/variants'
-import { getUnits, getFloors } from '@/lib/services/warehouse'
+import { getUnits, getFloors, getLanes } from '@/lib/services/warehouse'
 import { getProducts } from '@/lib/services/products'
 import { getBrands } from '@/lib/services/brands'
-import type { Vendor, Variant, Unit, Floor, Product, Brand } from '@/lib/types'
+import type { Vendor, Variant, Unit, Floor, Lane, Product, Brand } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -33,12 +33,14 @@ export default function NewPurchasePage() {
   const [brands, setBrands] = useState<Brand[]>([])
   const [units, setUnits] = useState<Unit[]>([])
   const [floors, setFloors] = useState<Floor[]>([])
+  const [lanes, setLanes] = useState<Lane[]>([])
   const [loading, setLoading] = useState(true)
 
   const [form, setForm] = useState({
     vendorId: '',
     unitId: '',
     floorId: '',
+    laneId: '',
     invoiceNumber: '',
     receivingDate: '',
   })
@@ -64,12 +66,23 @@ export default function NewPurchasePage() {
   }, [])
 
   async function handleUnitChange(unitId: string) {
-    setForm(f => ({ ...f, unitId, floorId: '' }))
+    setForm(f => ({ ...f, unitId, floorId: '', laneId: '' }))
+    setLanes([])
     if (unitId) {
       const f = await getFloors(unitId)
       setFloors(f)
     } else {
       setFloors([])
+    }
+  }
+
+  async function handleFloorChange(floorId: string) {
+    setForm(f => ({ ...f, floorId, laneId: '' }))
+    if (floorId) {
+      const l = await getLanes(floorId)
+      setLanes(l)
+    } else {
+      setLanes([])
     }
   }
 
@@ -160,10 +173,20 @@ export default function NewPurchasePage() {
 
             <div className="space-y-1.5">
               <Label className="text-xs">Receiving Floor</Label>
-              <Select value={form.floorId} onValueChange={v => setForm(f => ({ ...f, floorId: v ?? '' }))} disabled={!form.unitId}>
+              <Select value={form.floorId} onValueChange={v => v && handleFloorChange(v)} disabled={!form.unitId}>
                 <SelectTrigger><SelectValue placeholder={form.unitId ? 'Select floor' : 'Select unit first'} /></SelectTrigger>
                 <SelectContent>
                   {floors.map(fl => <SelectItem key={fl.id} value={fl.id}>{fl.name} ({fl.code})</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs">Receiving Lane</Label>
+              <Select value={form.laneId} onValueChange={v => setForm(f => ({ ...f, laneId: v ?? '' }))} disabled={!form.floorId}>
+                <SelectTrigger><SelectValue placeholder={form.floorId ? 'Select lane' : 'Select floor first'} /></SelectTrigger>
+                <SelectContent>
+                  {lanes.map(ln => <SelectItem key={ln.id} value={ln.id}>{ln.name} ({ln.code})</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

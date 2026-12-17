@@ -169,9 +169,17 @@ export interface Floor {
   active: boolean
 }
 
-export interface Rack {
+export interface Lane {
   id: string
   floorId: string
+  name: string
+  code: string
+  active: boolean
+}
+
+export interface Rack {
+  id: string
+  laneId: string
   name: string
   code: string
   active: boolean

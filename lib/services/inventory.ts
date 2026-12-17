@@ -2,7 +2,7 @@ import {
   mockStockBalances, mockStockLedger, mockLots, mockOpenedCartons,
   mockPurchases, mockGRNs, mockTransfers, mockAdjustments, mockStockTags,
   mockVariants, mockProducts, mockBrands, mockBins, mockRacks,
-  mockFloors, mockUnits, mockEstimates, mockSettings,
+  mockLanes, mockFloors, mockUnits, mockEstimates, mockSettings,
 } from '../mock-data'
 import type {
   StockDisplay, StockBalance, Lot, OpenedCarton,
@@ -19,7 +19,8 @@ export async function getStockDisplay(filters?: { unitId?: string; floorId?: str
       if (filters?.unitId || filters?.floorId) {
         const bin = mockBins.find(b => b.id === sb.binId)
         const rack = bin ? mockRacks.find(r => r.id === bin.rackId) : undefined
-        const floor = rack ? mockFloors.find(f => f.id === rack.floorId) : undefined
+        const lane = rack ? mockLanes.find(l => l.id === rack.laneId) : undefined
+        const floor = lane ? mockFloors.find(f => f.id === lane.floorId) : undefined
         if (filters.floorId && floor?.id !== filters.floorId) return false
         if (filters.unitId && floor?.unitId !== filters.unitId) return false
       }
@@ -31,7 +32,8 @@ export async function getStockDisplay(filters?: { unitId?: string; floorId?: str
       const brand = product ? mockBrands.find(b => b.id === product.brandId) : undefined
       const bin = mockBins.find(b => b.id === sb.binId)
       const rack = bin ? mockRacks.find(r => r.id === bin.rackId) : undefined
-      const floor = rack ? mockFloors.find(f => f.id === rack.floorId) : undefined
+      const lane = rack ? mockLanes.find(l => l.id === rack.laneId) : undefined
+      const floor = lane ? mockFloors.find(f => f.id === lane.floorId) : undefined
       const unit = floor ? mockUnits.find(u => u.id === floor.unitId) : undefined
       const lot = mockLots.find(l => l.id === sb.lotId)
       const availablePacks = sb.sealedPacks + sb.loosePacks - sb.reservedPacks

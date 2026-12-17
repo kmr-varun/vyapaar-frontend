@@ -1,5 +1,5 @@
-import { mockUnits, mockFloors, mockRacks, mockBins, mockStockBalances } from '../mock-data'
-import type { Unit, Floor, Rack, Bin } from '../types'
+import { mockUnits, mockFloors, mockLanes, mockRacks, mockBins, mockStockBalances } from '../mock-data'
+import type { Unit, Floor, Lane, Rack, Bin } from '../types'
 import { delay, generateId } from './_mock'
 
 export async function getUnits(): Promise<Unit[]> {
@@ -42,20 +42,40 @@ export async function updateFloor(id: string, data: Partial<Omit<Floor, 'id'>>):
   return mockFloors[idx]
 }
 
-export async function getRacks(floorId?: string): Promise<Rack[]> {
+export async function getLanes(floorId?: string): Promise<Lane[]> {
   await delay()
-  return mockRacks.filter(r => floorId === undefined || r.floorId === floorId)
+  return mockLanes.filter(l => floorId === undefined || l.floorId === floorId)
 }
 
-export async function createRacks(floorId: string, count: number, binsPerRack: number): Promise<Rack[]> {
+export async function createLane(data: Omit<Lane, 'id'>): Promise<Lane> {
+  await delay(400)
+  const lane: Lane = { id: generateId(), ...data }
+  mockLanes.push(lane)
+  return lane
+}
+
+export async function updateLane(id: string, data: Partial<Omit<Lane, 'id'>>): Promise<Lane> {
+  await delay(300)
+  const idx = mockLanes.findIndex(l => l.id === id)
+  if (idx === -1) throw new Error('Lane not found.')
+  mockLanes[idx] = { ...mockLanes[idx], ...data }
+  return mockLanes[idx]
+}
+
+export async function getRacks(laneId?: string): Promise<Rack[]> {
+  await delay()
+  return mockRacks.filter(r => laneId === undefined || r.laneId === laneId)
+}
+
+export async function createRacks(laneId: string, count: number, binsPerRack: number): Promise<Rack[]> {
   await delay(600)
-  const floor = mockFloors.find(f => f.id === floorId)
-  if (!floor) throw new Error('Floor not found.')
-  const startNum = mockRacks.filter(r => r.floorId === floorId).length + 1
+  const lane = mockLanes.find(l => l.id === laneId)
+  if (!lane) throw new Error('Lane not found.')
+  const startNum = mockRacks.filter(r => r.laneId === laneId).length + 1
   const newRacks: Rack[] = []
   for (let i = startNum; i < startNum + count; i++) {
     const rackNum = String(i).padStart(2, '0')
-    const rack: Rack = { id: generateId(), floorId, name: `Rack ${i}`, code: `${floor.code}-R${rackNum}`, active: true }
+    const rack: Rack = { id: generateId(), laneId, name: `Rack ${i}`, code: `${lane.code}-R${rackNum}`, active: true }
     mockRacks.push(rack)
     newRacks.push(rack)
     for (let j = 1; j <= binsPerRack; j++) {

@@ -395,7 +395,7 @@ function PackingTab() {
                             <span>
                               {variant?.flavour} {variant?.packSize}{variant?.packUnit}
                               <span className="text-muted-foreground ml-2 text-xs">
-                                {line.pickedCartons ?? line.sealedCartons} carton(s) + {line.pickedPacks ?? line.loosePacks} packs
+                                {(line.pickedPacks ?? line.loosePacks)} pcs picked
                               </span>
                             </span>
                             {line.status === 'short' && (
