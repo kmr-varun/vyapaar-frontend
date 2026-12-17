@@ -1,4 +1,4 @@
-import { mockEstimates, mockOrders, mockUsers } from '../mock-data'
+import { mockEstimates, mockOrders, mockEnquiries, mockUsers } from '../mock-data'
 import type { Estimate, EstimateLine, EstimateStatus, PaymentMode } from '../types'
 import { delay, generateId, nowISO } from './_mock'
 import { reserveStockForEstimate } from './inventory'
@@ -35,12 +35,57 @@ export async function getEstimateByToken(token: string): Promise<Estimate> {
   return e
 }
 
-export async function createEstimate(orderId: string, lines: Omit<EstimateLine, 'id' | 'estimateId'>[], paymentMode: PaymentMode, validityDays: number): Promise<Estimate> {
+export async function createEstimate(
+  sourceId: string,
+  lines: Omit<EstimateLine, 'id' | 'estimateId'>[],
+  paymentMode: PaymentMode,
+  validityDays: number,
+  options?: { enquiryId?: string; sourceType?: 'order' | 'enquiry' }
+): Promise<Estimate> {
   await delay(500)
+
+  let orderId = sourceId
+
+  // If creating from an enquiry, auto-create an Order first
+  if (options?.sourceType === 'enquiry' || options?.enquiryId) {
+    const enquiryId = options?.enquiryId ?? sourceId
+    const enq = mockEnquiries.find(e => e.id === enquiryId)
+    if (enq) {
+      const { generateId: gid, nowISO: now } = await import('./_mock')
+      const { mockClients } = await import('../mock-data')
+      const client = mockClients.find(c => c.mobile === enq.mobile)
+      const orderId2 = generateId()
+      const d = new Date()
+      const order = {
+        id: orderId2,
+        number: `ORD-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-${String(mockOrders.length + 1).padStart(5, '0')}`,
+        clientId: client?.id ?? generateId(),
+        status: 'new' as const,
+        source: 'catalog' as const,
+        deliveryAddress: enq.deliveryAddress,
+        lines: enq.lines.map(l => ({
+          id: generateId(), orderId: orderId2, variantId: l.variantId,
+          qtyCartons: 0, qtyPacks: l.quantity,
+          originalQtyCartons: 0, originalQtyPacks: l.quantity,
+        })),
+        callLogs: [],
+        createdAt: nowISO(),
+        slaDeadline: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+        notes: enq.notes,
+      }
+      mockOrders.push(order)
+      orderId = order.id
+      // Mark enquiry as confirmed
+      enq.status = 'confirmed'
+      enq.orderId = order.id
+    }
+  }
+
   const totalAmount = lines.reduce((s, l) => s + l.lineTotal, 0)
   const estimate: Estimate = {
     id: generateId(),
     orderId,
+    enquiryId: options?.enquiryId ?? (options?.sourceType === 'enquiry' ? sourceId : undefined),
     number: estimateNumber(1),
     version: 1,
     status: 'draft',

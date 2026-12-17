@@ -234,41 +234,17 @@ export function AppSidebar({
           <NavLink item={masterDataItem} onClose={onMobileClose} />
         </NavSection>
 
-        {/* Operations */}
+        {/* Operations — follows business flow: Enquiry → Estimate → Order → Payment → Pick → Dispatch */}
         <NavSection label="Operations">
-          <NavLink
-            item={{ label: 'Warehouse', href: '/warehouse', icon: Map, roles: ['admin', 'sub-admin', 'floor-manager'] }}
-            onClose={onMobileClose}
-          />
+          <NavLink item={{ label: 'Enquiries',       href: '/enquiries',    icon: Inbox,         roles: ['admin', 'sub-admin'] }} onClose={onMobileClose} />
+          <NavLink item={{ label: 'Estimates',       href: '/estimates',    icon: FileText,      roles: ['admin', 'sub-admin'] }} onClose={onMobileClose} />
+          <NavLink item={{ label: 'Orders',          href: '/orders',       icon: ShoppingCart,  roles: ['admin', 'sub-admin', 'accountant'] }} onClose={onMobileClose} />
+          <NavLink item={{ label: 'Payments',        href: '/payments',     icon: CreditCard,    roles: ['admin', 'sub-admin', 'accountant'] }} onClose={onMobileClose} />
+          <NavLink item={{ label: 'Picking & Packing', href: '/picking',   icon: ClipboardList, roles: ['admin', 'sub-admin', 'floor-manager'] }} onClose={onMobileClose} />
+          <NavLink item={{ label: 'Dispatch',        href: '/dispatch',     icon: Truck,         roles: ['admin', 'sub-admin', 'delivery-manager', 'delivery-team'] }} onClose={onMobileClose} />
+          <NavLink item={{ label: 'Catalogue Links', href: '/catalog-links',icon: Link2,         roles: ['admin', 'sub-admin'] }} onClose={onMobileClose} />
+          <NavLink item={{ label: 'Warehouse',       href: '/warehouse',    icon: Map,           roles: ['admin', 'sub-admin', 'floor-manager'] }} onClose={onMobileClose} />
           <NavLink item={inventoryItem} onClose={onMobileClose} />
-          <NavLink
-            item={{ label: 'Catalogue Links', href: '/catalog-links', icon: Link2, roles: ['admin', 'sub-admin'] }}
-            onClose={onMobileClose}
-          />
-          <NavLink
-            item={{ label: 'Enquiries', href: '/enquiries', icon: Inbox, roles: ['admin', 'sub-admin'] }}
-            onClose={onMobileClose}
-          />
-          <NavLink
-            item={{ label: 'Orders', href: '/orders', icon: ShoppingCart, roles: ['admin', 'sub-admin', 'accountant'] }}
-            onClose={onMobileClose}
-          />
-          <NavLink
-            item={{ label: 'Estimates', href: '/estimates', icon: FileText, roles: ['admin', 'sub-admin'] }}
-            onClose={onMobileClose}
-          />
-          <NavLink
-            item={{ label: 'Payments', href: '/payments', icon: CreditCard, roles: ['admin', 'sub-admin', 'accountant'] }}
-            onClose={onMobileClose}
-          />
-          <NavLink
-            item={{ label: 'Picking & Packing', href: '/picking', icon: ClipboardList, roles: ['admin', 'sub-admin', 'floor-manager'] }}
-            onClose={onMobileClose}
-          />
-          <NavLink
-            item={{ label: 'Dispatch', href: '/dispatch', icon: Truck, roles: ['admin', 'sub-admin', 'delivery-manager', 'delivery-team'] }}
-            onClose={onMobileClose}
-          />
         </NavSection>
 
         {/* Reports */}

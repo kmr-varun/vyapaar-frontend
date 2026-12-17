@@ -439,7 +439,8 @@ export type PaymentMode = 'cash' | 'credit'
 
 export interface Estimate {
   id: string
-  orderId: string
+  orderId: string        // set when Order is created from this estimate
+  enquiryId?: string    // source enquiry (if created from enquiry flow)
   number: string
   version: number
   status: EstimateStatus

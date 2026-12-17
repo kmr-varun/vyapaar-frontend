@@ -6,9 +6,10 @@ import Link from 'next/link'
 import { useAuth } from '@/lib/auth-context'
 import { createEstimate } from '@/lib/services/estimates'
 import { getOrders } from '@/lib/services/orders'
+import { getEnquiry } from '@/lib/services/enquiries'
 import { getVariants } from '@/lib/services/variants'
 import { getVendorPriceRules } from '@/lib/services/vendors'
-import type { Order, Variant, VendorPriceRule, EstimateLine, PaymentMode } from '@/lib/types'
+import type { Order, Variant, VendorPriceRule, EstimateLine, PaymentMode, Enquiry } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -38,6 +39,7 @@ export default function NewEstimatePage() {
   const [error, setError] = useState('')
 
   const [selectedOrderId, setSelectedOrderId] = useState('')
+  const [sourceEnquiry, setSourceEnquiry] = useState<Enquiry | null>(null)
   const [paymentMode, setPaymentMode] = useState<PaymentMode>('cash')
   const [validityDays, setValidityDays] = useState(7)
   const [linesForms, setLinesForms] = useState<LineForm[]>([])
@@ -45,7 +47,7 @@ export default function NewEstimatePage() {
   useEffect(() => {
     async function load() {
       const [ords, vars, rules] = await Promise.all([
-        getOrders(['confirmed', 'estimate-sent', 'changes-requested']),
+        getOrders(['confirmed', 'estimate-sent', 'changes-requested', 'new']),
         getVariants(),
         getVendorPriceRules(),
       ])
@@ -53,6 +55,25 @@ export default function NewEstimatePage() {
       setVariants(vars)
       setPriceRules(rules)
       setLoading(false)
+
+      // Pre-fill from enquiry (new flow: Enquiry → Estimate)
+      const preEnquiryId = searchParams.get('enquiryId')
+      if (preEnquiryId) {
+        try {
+          const enq = await getEnquiry(preEnquiryId)
+          if (!enq) return
+          setSourceEnquiry(enq)
+          setLinesForms(enq.lines.map(l => ({
+            variantId: l.variantId,
+            qtyPacks: l.quantity,
+            pricePerPack: 0,
+            discount: 0,
+          })))
+          return
+        } catch { /* fall through */ }
+      }
+
+      // Pre-fill from order (legacy flow)
       const preOrderId = searchParams.get('orderId')
       if (preOrderId) {
         const preOrder = ords.find(o => o.id === preOrderId)
@@ -104,7 +125,8 @@ export default function NewEstimatePage() {
   }
 
   async function handleCreate() {
-    if (!selectedOrderId || linesForms.length === 0) return
+    const hasSource = sourceEnquiry || selectedOrderId
+    if (!hasSource || linesForms.length === 0) return
     setSaving(true)
     setError('')
     try {
@@ -115,7 +137,14 @@ export default function NewEstimatePage() {
         discount: l.discount,
         lineTotal: computeLineTotal(l),
       }))
-      await createEstimate(selectedOrderId, lines, paymentMode, validityDays)
+      if (sourceEnquiry) {
+        // New flow: create estimate from enquiry (order auto-created inside service)
+        await createEstimate(sourceEnquiry.id, lines, paymentMode, validityDays, {
+          enquiryId: sourceEnquiry.id, sourceType: 'enquiry',
+        })
+      } else {
+        await createEstimate(selectedOrderId, lines, paymentMode, validityDays)
+      }
       router.push('/estimates')
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to create estimate.')
@@ -145,17 +174,32 @@ export default function NewEstimatePage() {
       <div className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-xs">Confirmed Order</Label>
-            <Select value={selectedOrderId} onValueChange={v => v && handleSelectOrder(v)}>
-              <SelectTrigger>
-                <SelectValue>{(val: string) => val ? (orders.find(o => o.id === val)?.number ?? val) : 'Select order…'}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {orders.length === 0
-                  ? <SelectItem value="_none" disabled>No confirmed orders</SelectItem>
-                  : orders.map(o => <SelectItem key={o.id} value={o.id}>{o.number}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            {sourceEnquiry ? (
+              <>
+                <Label className="text-xs">Source Enquiry</Label>
+                <div className="flex items-center gap-2 h-9 px-3 rounded-md border border-border bg-muted/40 text-sm">
+                  <span className="font-mono text-xs text-muted-foreground">{sourceEnquiry.number}</span>
+                  <span className="text-muted-foreground">·</span>
+                  <span className="font-medium truncate">{sourceEnquiry.contactName}</span>
+                  <span className="text-xs text-primary ml-auto">From enquiry</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground">An order will be created automatically when this estimate is sent.</p>
+              </>
+            ) : (
+              <>
+                <Label className="text-xs">Order</Label>
+                <Select value={selectedOrderId} onValueChange={v => v && handleSelectOrder(v)}>
+                  <SelectTrigger>
+                    <SelectValue>{(val: string) => val ? (orders.find(o => o.id === val)?.number ?? val) : 'Select order…'}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {orders.length === 0
+                      ? <SelectItem value="_none" disabled>No orders</SelectItem>
+                      : orders.map(o => <SelectItem key={o.id} value={o.id}>{o.number}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">Payment Mode</Label>
@@ -231,7 +275,7 @@ export default function NewEstimatePage() {
           <Link href="/estimates">
             <Button variant="outline">Cancel</Button>
           </Link>
-          <Button disabled={!selectedOrderId || linesForms.length === 0 || saving} onClick={handleCreate}>
+          <Button disabled={(!selectedOrderId && !sourceEnquiry) || linesForms.length === 0 || saving} onClick={handleCreate}>
             {saving ? 'Creating…' : 'Create Draft'}
           </Button>
         </div>

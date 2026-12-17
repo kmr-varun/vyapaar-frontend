@@ -335,51 +335,47 @@ export default function EnquiryDetailPage() {
             )}
           </div>
 
-          {/* Confirm order */}
+          {/* Create Estimate (new flow: Enquiry → Estimate → Order → Payment) */}
           {!isClosed && (
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3">
               <h2 className="font-semibold text-sm flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-primary" /> Confirm Order
+                <CheckCircle2 className="w-4 h-4 text-primary" /> Create Estimate
               </h2>
-              <div className="space-y-1.5">
-                <Label className="text-xs">Payment type</Label>
-                <Select value={paymentType} onValueChange={v => setPaymentType(v as 'cash' | 'credit')}>
-                  <SelectTrigger className="h-8 text-sm">
-                    <SelectValue>{(val: string) => val === 'cash' ? 'Cash' : val === 'credit' ? 'Credit' : val || 'Cash'}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="cash">Cash</SelectItem>
-                    <SelectItem value="credit">Credit</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button
-                onClick={handleConfirmOrder}
-                disabled={confirmingOrder || enq.lines.length === 0}
-                className="gap-1.5"
-              >
-                {confirmingOrder ? 'Confirming…' : 'Confirm & Send to Admin'}
-              </Button>
               <p className="text-xs text-muted-foreground">
-                Confirmed orders go to the admin queue for pricing and invoice generation.
+                Send a priced estimate to the client. When the estimate is confirmed and paid, an Order is created automatically.
               </p>
+              <Link href={`/estimates/new?enquiryId=${enq.id}`}>
+                <Button
+                  disabled={enq.lines.length === 0}
+                  className="gap-1.5"
+                >
+                  <CheckCircle2 className="w-4 h-4" /> Create &amp; Price Estimate
+                </Button>
+              </Link>
             </div>
           )}
 
           {enq.status === 'confirmed' && (
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-2">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold text-sm">
-                <CheckCircle2 className="w-4 h-4" /> Order confirmed
+                <CheckCircle2 className="w-4 h-4" /> Estimate created — enquiry closed
               </div>
               <p className="text-xs text-muted-foreground">
-                Payment: <span className="font-medium capitalize">{enq.paymentType ?? 'cash'}</span>
+                An estimate has been raised. The order will be created when the estimate is confirmed and paid.
               </p>
               {enq.orderId && (
-                <Link href={`/orders/${enq.orderId}`}>
-                  <Button size="sm" className="h-7 px-3 text-xs gap-1.5">
-                    View Order <ChevronRight className="w-3.5 h-3.5" />
-                  </Button>
-                </Link>
+                <div className="flex gap-2">
+                  <Link href={`/orders/${enq.orderId}`}>
+                    <Button size="sm" variant="outline" className="h-7 px-3 text-xs gap-1.5">
+                      View Order <ChevronRight className="w-3.5 h-3.5" />
+                    </Button>
+                  </Link>
+                  <Link href="/estimates">
+                    <Button size="sm" className="h-7 px-3 text-xs gap-1.5">
+                      View Estimate <ChevronRight className="w-3.5 h-3.5" />
+                    </Button>
+                  </Link>
+                </div>
               )}
             </div>
           )}
