@@ -28,7 +28,7 @@ export default function StockViewPage() {
   const [search, setSearch] = useState('')
   const [brandFilter, setBrandFilter] = useState('all')
   const [unitFilter, setUnitFilter] = useState('all')
-  const [expiryFilter, setExpiryFilter] = useState<'all' | 'expiring-90d' | 'expiring-6m' | 'low-stock' | 'out-of-stock'>('all')
+  const [expiryFilter, setExpiryFilter] = useState<'all' | 'expiring-90d' | 'expiring-6m' | 'low-stock' | 'out-of-stock' | 'damaged' | 'expired'>('all')
   const [sortKey, setSortKey] = useState<'default' | 'name' | 'qty'>('default')
   const [loading, setLoading] = useState(true)
 
@@ -53,6 +53,8 @@ export default function StockViewPage() {
       else if (expiryFilter === 'expiring-90d') matchExpiry = s.nearestExpiry != null && differenceInDays(new Date(s.nearestExpiry), now) <= 90 && differenceInDays(new Date(s.nearestExpiry), now) >= 0
       else if (expiryFilter === 'low-stock') matchExpiry = s.availablePacks <= 12 && s.availablePacks > 0
       else if (expiryFilter === 'out-of-stock') matchExpiry = s.availablePacks <= 0
+      else if (expiryFilter === 'damaged') matchExpiry = s.damagedPacks > 0
+      else if (expiryFilter === 'expired') matchExpiry = s.expiredPacks > 0
       return matchSearch && matchBrand && matchUnit && matchExpiry
     })
     if (sortKey === 'name') result = [...result].sort((a, b) => a.productName.localeCompare(b.productName) || a.variantLabel.localeCompare(b.variantLabel))
@@ -159,7 +161,7 @@ export default function StockViewPage() {
           </Select>
           <Select value={expiryFilter} onValueChange={(v) => v && setExpiryFilter(v as typeof expiryFilter)}>
             <SelectTrigger className="w-48 h-8 text-sm">
-              <SelectValue>{(val: string) => ({ all: 'All items', 'expiring-90d': 'Expiring ≤90 days', 'expiring-6m': 'Expiring ≤6 months', 'low-stock': 'Low stock', 'out-of-stock': 'Out of stock' }[val] ?? val)}</SelectValue>
+              <SelectValue>{(val: string) => ({ all: 'All items', 'expiring-90d': 'Expiring ≤90 days', 'expiring-6m': 'Expiring ≤6 months', 'low-stock': 'Low stock', 'out-of-stock': 'Out of stock', damaged: 'Damaged', expired: 'Expired (tagged)' }[val] ?? val)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All items</SelectItem>
@@ -167,6 +169,8 @@ export default function StockViewPage() {
               <SelectItem value="expiring-6m">Expiring ≤6 months</SelectItem>
               <SelectItem value="low-stock">Low stock (≤12 packs)</SelectItem>
               <SelectItem value="out-of-stock">Out of stock</SelectItem>
+              <SelectItem value="damaged">Damaged (tagged)</SelectItem>
+              <SelectItem value="expired">Expired (tagged)</SelectItem>
             </SelectContent>
           </Select>
           <Select value={sortKey} onValueChange={(v) => v && setSortKey(v as typeof sortKey)}>
@@ -207,6 +211,8 @@ export default function StockViewPage() {
                 const expirySoon = s.nearestExpiry && differenceInDays(new Date(s.nearestExpiry), new Date()) <= 90
                 const lowStock = s.availablePacks <= 12 && s.availablePacks > 0
                 const outOfStock = s.availablePacks <= 0
+                const hasDamaged = s.damagedPacks > 0
+                const hasExpired = s.expiredPacks > 0
                 return (
                   <TableRow
                     key={`${s.variantId}-${s.binId}-${i}`}
@@ -216,6 +222,18 @@ export default function StockViewPage() {
                     <TableCell>
                       <p className="text-sm font-medium">{s.variantLabel}</p>
                       <p className="text-xs text-muted-foreground">{s.productName} · {s.brandName}</p>
+                      <div className="flex gap-1 mt-1 flex-wrap">
+                        {hasDamaged && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-600 border border-red-500/20 font-medium">
+                            {s.damagedPacks} damaged
+                          </span>
+                        )}
+                        {hasExpired && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-600 border border-orange-500/20 font-medium">
+                            {s.expiredPacks} expired
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className={cn('text-xs', expirySoon ? 'text-amber-500' : 'text-muted-foreground')}>
                       <div className="flex items-center gap-1">

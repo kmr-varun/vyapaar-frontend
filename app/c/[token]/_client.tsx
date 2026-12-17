@@ -6,7 +6,7 @@ import { getCatalogLinkByToken, incrementViewCount } from '@/lib/services/catalo
 import { getBrands } from '@/lib/services/brands'
 import { getProducts } from '@/lib/services/products'
 import { getVariants } from '@/lib/services/variants'
-import { mockStockBalances } from '@/lib/mock-data'
+import { mockStockBalances, mockStockTags } from '@/lib/mock-data'
 import type { CatalogLink, Brand, Product, Variant } from '@/lib/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,7 +17,12 @@ type CartEntry = { variantId: string; qty: number }
 
 function getAvailability(variantId: string): 'in-stock' | 'limited' | 'out-of-stock' {
   const rows = mockStockBalances.filter(b => b.variantId === variantId)
-  const avail = rows.reduce((sum, r) => sum + r.sealedPacks + r.loosePacks - r.reservedPacks, 0)
+  const totalPacks = rows.reduce((sum, r) => sum + r.sealedPacks + r.loosePacks - r.reservedPacks, 0)
+  // Subtract tagged (damaged/expired) packs — not shown to external catalog users
+  const taggedPacks = mockStockTags
+    .filter(t => t.variantId === variantId)
+    .reduce((sum, t) => sum + t.qty, 0)
+  const avail = Math.max(0, totalPacks - taggedPacks)
   if (avail <= 0) return 'out-of-stock'
   if (avail < 12) return 'limited'
   return 'in-stock'

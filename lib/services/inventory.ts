@@ -1,13 +1,13 @@
 import {
   mockStockBalances, mockStockLedger, mockLots, mockOpenedCartons,
-  mockPurchases, mockGRNs, mockTransfers, mockAdjustments,
+  mockPurchases, mockGRNs, mockTransfers, mockAdjustments, mockStockTags,
   mockVariants, mockProducts, mockBrands, mockBins, mockRacks,
   mockFloors, mockUnits, mockEstimates, mockSettings,
 } from '../mock-data'
 import type {
   StockDisplay, StockBalance, Lot, OpenedCarton,
   Purchase, PurchaseLine, GRN, GRNLine,
-  StockTransfer, StockAdjustment, StockLedger,
+  StockTransfer, StockAdjustment, StockLedger, StockTag,
 } from '../types'
 import { delay, generateId, nowISO } from './_mock'
 
@@ -54,6 +54,8 @@ export async function getStockDisplay(filters?: { unitId?: string; floorId?: str
         availablePacks,
         unitsPerCarton,
         nearestExpiry: lot?.expiry,
+        damagedPacks: mockStockTags.filter(t => t.variantId === sb.variantId && t.binId === sb.binId && t.reason === 'damage').reduce((s, t) => s + t.qty, 0),
+        expiredPacks: mockStockTags.filter(t => t.variantId === sb.variantId && t.binId === sb.binId && t.reason === 'expiry').reduce((s, t) => s + t.qty, 0),
       }
     })
     .filter(s => filters?.brandId === undefined || mockProducts.find(p => p.name === s.productName)?.brandId === filters.brandId)
@@ -152,8 +154,34 @@ export async function approveAdjustment(id: string, approverId: string): Promise
   await delay(400)
   const idx = mockAdjustments.findIndex(a => a.id === id)
   if (idx === -1) throw new Error('Adjustment not found.')
+  const adj = mockAdjustments[idx]
   mockAdjustments[idx].status = 'approved'
   mockAdjustments[idx].approvedBy = approverId
+
+  if (adj.reason === 'damage' || adj.reason === 'expiry') {
+    // Tag the stock instead of reducing it — tagged stock stays in inventory
+    // but is flagged for internal visibility only
+    const tag: StockTag = {
+      id: generateId(),
+      variantId: adj.variantId,
+      binId: adj.binId,
+      lotId: adj.lotId,
+      reason: adj.reason,
+      qty: Math.abs(adj.qty),
+      taggedAt: nowISO(),
+      taggedBy: approverId,
+      adjustmentId: adj.id,
+    }
+    mockStockTags.push(tag)
+    // Do NOT modify stockBalance — stock stays on hand but is tagged
+  } else {
+    // For other reasons (found, lost, sample) — normal stock adjustment
+    const sbIdx = mockStockBalances.findIndex(sb => sb.variantId === adj.variantId && sb.binId === adj.binId)
+    if (sbIdx !== -1) {
+      mockStockBalances[sbIdx].loosePacks = Math.max(0, mockStockBalances[sbIdx].loosePacks + adj.qty)
+    }
+  }
+
   return mockAdjustments[idx]
 }
 

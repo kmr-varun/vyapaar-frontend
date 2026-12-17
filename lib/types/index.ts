@@ -329,6 +329,18 @@ export interface CycleCountTask {
   createdAt: string
 }
 
+export interface StockTag {
+  id: string
+  variantId: string
+  binId: string
+  lotId?: string
+  reason: 'damage' | 'expiry'
+  qty: number
+  taggedAt: string
+  taggedBy: string
+  adjustmentId?: string
+}
+
 export interface StockDisplay {
   variantId: string
   skuCode: string
@@ -347,6 +359,8 @@ export interface StockDisplay {
   availablePacks: number
   unitsPerCarton: number
   nearestExpiry?: string
+  damagedPacks: number
+  expiredPacks: number
 }
 
 // ==================== ORDERS ====================

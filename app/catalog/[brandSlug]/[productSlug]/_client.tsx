@@ -28,7 +28,8 @@ function saveCart(items: CartItem[]) {
 
 function getAvailability(variantId: string, stock: StockDisplay[]): 'in-stock' | 'limited' | 'out-of-stock' {
   const rows = stock.filter(s => s.variantId === variantId)
-  const totalAvailable = rows.reduce((sum, s) => sum + s.availablePacks, 0)
+  // Exclude damaged and expired tagged packs from external availability
+  const totalAvailable = rows.reduce((sum, s) => sum + s.availablePacks - s.damagedPacks - s.expiredPacks, 0)
   if (totalAvailable > 12) return 'in-stock'
   if (totalAvailable > 0) return 'limited'
   return 'out-of-stock'

@@ -1,7 +1,7 @@
 import type {
   User, Brand, Product, Variant, Vendor, VendorPriceRule, Client,
   Unit, Floor, Rack, Bin, Lot, StockBalance, OpenedCarton,
-  Purchase, GRN, StockTransfer, StockAdjustment,
+  Purchase, GRN, StockTransfer, StockAdjustment, StockTag,
   Order, Estimate, EstimateLine, Payment, CreditApproval,
   PickList, CartonOpenRequest, RemainingDeclaration, Package, Delivery,
   WhatsAppMessage, Notification, AuditLog, AppSettings, StockLedger,
@@ -218,6 +218,10 @@ export const mockTransfers: StockTransfer[] = [
 export const mockAdjustments: StockAdjustment[] = [
   { id: 'adj1', variantId: 'v1', lotId: 'lot5', binId: 'b7', qty: -2, reason: 'damage', status: 'pending', requestedBy: 'u3', createdAt: '2026-11-14T09:00:00Z', notes: 'Packaging damaged during handling' },
 ]
+
+// ==================== STOCK TAGS ====================
+// Damage/expiry adjustments that have been approved — stock is tagged, not deducted
+export const mockStockTags: StockTag[] = []
 
 // ==================== ORDERS ====================
 const now = new Date()
